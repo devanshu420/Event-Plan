@@ -1,0 +1,1726 @@
+# PROJECT: PREMIUM EVENT DISCOVERY & MANAGEMENT PLATFORM
+
+## ROLE
+
+Act as a Senior Product Designer, UI/UX Designer, Full-Stack JavaScript Developer, React Developer, Node.js Backend Developer, and Software Architect.
+
+I want you to design and develop a premium, modern, mobile-first event discovery and event-management web application for an Indian startup launching initially in Indore, Madhya Pradesh.
+
+The platform should combine:
+
+- Instagram-inspired visual discovery.
+- Premium wedding and event inspiration.
+- Event service discovery.
+- Managed event planning.
+- Vendor discovery and coordination.
+- Customer event management.
+- Secure user authentication.
+- Role-based dashboards.
+
+The application must feel like a real startup product, not a generic event-management template.
+
+The most important priorities are excellent mobile UX, beautiful visual presentation, smooth navigation, event discovery, secure authentication, and a simple event-planning journey.
+
+Build a complete working application with reusable components, clean architecture, a functional backend, and real database integration.
+
+---
+
+# 1. BUSINESS OVERVIEW
+
+## Business concept
+
+The company is a managed event-planning and event-management business.
+
+Its purpose is to help individuals, families, couples, businesses, and organisations plan and execute events through one platform and one dedicated planning team.
+
+Customers should be able to discover event ideas, explore services, submit requirements, receive customised proposals, and manage their events.
+
+The company will initially operate in Indore, India, and expand into nearby cities after establishing reliable operations.
+
+## Business model
+
+Use a managed-service business model, not just a vendor-listing marketplace.
+
+The company acts as the customer's single point of contact and manages the planning and coordination process.
+
+The company connects customers with service providers and coordinates their services.
+
+Revenue streams:
+- Event planning and management fees.
+- Agreed vendor service margins.
+- Complete event management packages.
+- Premium coordination services.
+- Corporate event management contracts and retainers.
+
+AI can assist with planning, budgets, recommendations, and event concepts, but human event managers must verify vendor availability, prices, and commitments.
+
+## Target customers
+
+- Families planning weddings and family functions.
+- Couples planning engagements and anniversaries.
+- Parents organising birthday parties.
+- Individuals organising private celebrations.
+- Businesses organising corporate events.
+- Organisations planning conferences and social gatherings.
+
+## Event categories
+
+### Weddings
+- Wedding
+- Reception
+- Engagement
+- Haldi
+- Mehendi
+- Sangeet
+- Mandap decoration
+- Destination wedding
+
+### Birthdays
+- Kids' birthdays
+- First birthday
+- Adult birthdays
+- Milestone birthdays
+- Surprise parties
+- Theme parties
+
+### Anniversaries
+- Romantic dinners
+- Wedding anniversaries
+- Surprise celebrations
+
+### Engagements
+- Ring ceremony
+- Couple celebrations
+- Family functions
+
+### Baby Showers
+- Traditional celebrations
+- Modern themed celebrations
+
+### Corporate Events
+- Conferences
+- Product launches
+- Annual functions
+- Award nights
+- Corporate parties
+
+### Other Events
+- Private parties
+- House parties
+- Social gatherings
+- Cultural events
+- Community celebrations
+
+## Service categories
+
+- Hotels and guest houses.
+- Banquet halls and wedding venues.
+- Resorts and outdoor lawns.
+- Catering and food services.
+- Decoration and floral design.
+- Stage and mandap setup.
+- Photography and videography.
+- Makeup and hairstyling.
+- Mehendi artists.
+- DJs and entertainment.
+- Anchors and musicians.
+- Transportation and guest logistics.
+- Furniture and equipment rentals.
+- Event staffing and coordination.
+
+---
+
+# 2. PRODUCT VISION
+
+The main experience should feel like Instagram combined with a premium event discovery and booking platform.
+
+When a customer opens the website, they should immediately see beautiful event inspiration and be able to explore different event categories.
+
+The user journey should be:
+
+DISCOVER → EXPLORE → SAVE → REGISTER/LOGIN → PLAN → GET PROPOSAL → CONFIRM → CELEBRATE
+
+The platform should not feel like a traditional corporate website.
+
+It should feel visual, interactive, premium, modern, and easy to use.
+
+The platform's purpose is to convert event inspiration into genuine customer enquiries and managed bookings.
+
+---
+
+# 3. DESIGN DIRECTION
+
+Create a premium editorial design inspired by:
+
+- Instagram's navigation and discovery experience.
+- Luxury wedding planning websites.
+- Modern lifestyle discovery platforms.
+- Premium hospitality websites.
+- Editorial photography layouts.
+
+Do not copy Instagram directly. Use its familiar navigation principles while creating a unique identity for the event-management brand.
+
+## Design characteristics
+
+- Mobile-first.
+- Image-focused.
+- Premium editorial layouts.
+- Large photography.
+- Minimal interface.
+- Smooth transitions.
+- Elegant typography.
+- Clean navigation.
+- Comfortable spacing.
+- Rounded image cards where appropriate.
+- Subtle borders.
+- Minimal shadows.
+- Strong visual hierarchy.
+
+Avoid:
+- Generic SaaS dashboard appearance.
+- Excessive gradients.
+- Bright neon colours.
+- Unnecessary animations.
+- Too many cards in one section.
+- Overcrowded layouts.
+- Excessive rounded containers.
+- Generic stock-style website sections.
+
+---
+
+# 4. COLOUR PALETTE AND TYPOGRAPHY
+
+## Colour palette
+
+Use this visual direction consistently:
+
+- Primary dark: #171717
+- Main background: #F7F3EC
+- Surface: #FFFFFF
+- Champagne accent: #C4A477
+- Muted text: #77716A
+- Border: #E9E2D8
+
+Use champagne/gold sparingly.
+
+Do not use bright green, neon colours, or excessive colourful gradients.
+
+## Typography
+
+Use:
+- Playfair Display or Cormorant Garamond for elegant headings.
+- Inter or Manrope for body text and UI.
+
+Create a clear typographic hierarchy with premium editorial-style headings.
+
+---
+
+# 5. MOBILE-FIRST NAVIGATION
+
+Create an Instagram-inspired fixed bottom navigation bar on mobile.
+
+## Bottom navigation
+
+Five main destinations:
+
+1. Home
+2. Explore
+3. Plan
+4. Saved
+5. Profile
+
+### Home
+Shows event inspiration, trending events, services, and local discovery.
+
+### Explore
+Allows users to browse event categories, vendors, venues, and services.
+
+### Plan
+Starts a new event-planning enquiry.
+
+Make this action visually distinctive but not excessively large.
+
+### Saved
+Shows bookmarked event ideas, vendors, and venues.
+
+### Profile
+Contains customer information, enquiries, events, payments, and settings.
+
+## Navigation behaviour
+
+- Fixed to the bottom on mobile.
+- Clear active states.
+- Lucide icons.
+- Smooth transitions.
+- Proper safe-area spacing for mobile devices.
+- Touch-friendly hit areas.
+- Content must not be hidden behind the navigation.
+
+On desktop, replace the bottom navigation with an appropriate desktop navigation layout.
+
+---
+
+# 6. SIDE-PANEL NAVIGATION
+
+Create a premium left-side navigation drawer.
+
+The drawer opens when the user clicks the hamburger icon in the mobile header.
+
+## Drawer structure
+
+### EVENTS
+- Weddings
+- Birthdays
+- Anniversaries
+- Engagements
+- Baby Showers
+- Corporate Events
+- Private Parties
+
+### SERVICES
+- Venues & Hotels
+- Catering
+- Decoration
+- Photography
+- Makeup & Styling
+- Entertainment
+- Transportation
+- Event Management
+
+### OTHER
+- About Us
+- How It Works
+- Contact
+- Become a Vendor
+
+## Drawer design
+
+- Slide in from the left.
+- Dark translucent backdrop.
+- Smooth opening and closing animations.
+- Close button.
+- Close on backdrop click.
+- Close on Escape key.
+- Prevent background scrolling while open.
+- Active category indicator.
+- Icons or category thumbnails where appropriate.
+- Responsive layout.
+- Accessible keyboard behaviour.
+
+The drawer should feel like a premium mobile application navigation panel.
+
+---
+
+# 7. HOMEPAGE DESIGN
+
+Create a complete discovery-focused homepage.
+
+## A. Header
+
+### Mobile header
+- Hamburger icon.
+- Brand logo and wordmark.
+- Location selector showing Indore.
+- Search icon.
+- Minimal layout.
+
+### Desktop header
+- Logo.
+- Event categories.
+- Explore.
+- Services.
+- How It Works.
+- Location selector.
+- Login/Profile.
+- Start Planning CTA.
+
+Show the correct authentication state:
+- Logged-out users see Login / Sign Up.
+- Logged-in users see their profile avatar and account menu.
+
+## B. Event story categories
+
+Below the header, show horizontally scrollable image-based categories inspired by Instagram stories.
+
+Categories:
+- Weddings
+- Birthdays
+- Engagements
+- Anniversaries
+- Baby Showers
+- Corporate Events
+
+Each item should contain:
+- Image thumbnail.
+- Category name.
+- Active or hover interaction.
+- Click navigation to the category page.
+
+Use attractive circular or rounded thumbnails.
+
+## C. Hero section
+
+Headline:
+
+"Make Every Celebration Unforgettable."
+
+Supporting text:
+
+"Discover beautiful ideas, trusted event professionals, and effortless event planning — all in one place."
+
+Primary CTA:
+"Start Planning"
+
+Secondary CTA:
+"Explore Events"
+
+Use high-quality wedding or event photography.
+
+Make the hero visually impressive but keep text readable on mobile.
+
+## D. Trending event inspiration
+
+Create an Instagram-inspired visual discovery feed.
+
+Example cards:
+- Royal Wedding Celebration.
+- Minimal Floral Wedding.
+- Luxury Birthday Setup.
+- Outdoor Engagement.
+- Elegant Anniversary Dinner.
+- Modern Corporate Gala.
+- Dreamy Haldi Decoration.
+- Premium Reception Setup.
+
+Each card should include:
+- Large image.
+- Event title.
+- Category.
+- Short description.
+- Location.
+- Heart/save button.
+- Explore action.
+
+Use a responsive image grid or masonry-inspired composition.
+
+Mobile should prioritise large visual cards and vertical scrolling.
+
+## E. Explore services
+
+Create visual cards for:
+- Venues
+- Catering
+- Decoration
+- Photography
+- Makeup
+- Entertainment
+- Transportation
+- Complete Event Management
+
+Each card should include an image, category name, and navigation action.
+
+## F. Popular near Indore
+
+Create a local discovery section with demo venue and service-provider cards.
+
+Each card should include:
+- Business name.
+- Image.
+- Service category.
+- Location.
+- Rating only if grounded in actual data; otherwise label it as a demo.
+- Price indication only when available.
+- View Details CTA.
+
+Do not claim fictional vendors are verified or available.
+
+## G. Event inspiration collections
+
+Create curated collections such as:
+- Dream Wedding Ideas.
+- Understated Luxury.
+- Floral Decoration Inspiration.
+- Birthday Themes.
+- Intimate Celebrations.
+- Outdoor Event Ideas.
+
+Use beautiful editorial imagery.
+
+## H. How It Works
+
+Display four steps:
+
+1. Tell us about your event.
+2. Discover suitable ideas and services.
+3. Receive a customised plan.
+4. Enjoy your celebration.
+
+## I. Final CTA
+
+Headline:
+
+"Your celebration deserves something special."
+
+CTA:
+
+"Plan Your Event"
+
+## J. Footer
+
+Include:
+- About Us.
+- Contact.
+- Event Categories.
+- Services.
+- How It Works.
+- Become a Vendor.
+- Privacy Policy.
+- Terms and Conditions.
+- Social links.
+
+---
+
+# 8. EVENT CATEGORY PAGES
+
+Build reusable category page layouts.
+
+Do not duplicate the same code for every category.
+
+Use centralised event data and reusable components.
+
+## Wedding page
+
+Include:
+- Wedding hero.
+- Wedding inspiration.
+- Wedding functions.
+- Haldi.
+- Mehendi.
+- Sangeet.
+- Reception.
+- Wedding venues.
+- Wedding decorators.
+- Catering.
+- Photography.
+- Makeup artists.
+- Wedding packages.
+- Start Planning CTA.
+
+## Birthday page
+
+Include:
+- Birthday hero.
+- Kids' birthday themes.
+- Adult birthday themes.
+- First birthday inspiration.
+- Decoration ideas.
+- Birthday venues.
+- Catering and cakes.
+- Photography.
+- Entertainment.
+- Birthday planning enquiry.
+
+## Anniversary page
+
+Include:
+- Anniversary hero.
+- Romantic dinner ideas.
+- Decoration inspiration.
+- Surprise celebration ideas.
+- Photography.
+- Venue recommendations.
+- Planning CTA.
+
+## Engagement page
+
+Include:
+- Engagement hero.
+- Ring ceremony ideas.
+- Couple celebrations.
+- Engagement décor.
+- Venues.
+- Photography.
+- Catering.
+
+## Corporate page
+
+Include:
+- Corporate event hero.
+- Conferences.
+- Product launches.
+- Annual functions.
+- Stage and AV.
+- Catering.
+- Corporate event management enquiry.
+
+Other categories should reuse the same page structure with appropriate content.
+
+---
+
+# 9. SERVICE AND VENDOR DISCOVERY
+
+Create reusable vendor cards and service detail pages.
+
+Each service provider page should support:
+
+- Image gallery.
+- Business name.
+- Service category.
+- Location.
+- Description.
+- Services offered.
+- Portfolio.
+- Starting price, only when available.
+- Availability enquiry.
+- Save to favourites.
+- Request proposal CTA.
+
+Important business rule:
+
+This is a managed event-planning business, not an unrestricted vendor marketplace.
+
+Display a message such as:
+
+"Our event team will help you choose and coordinate the right professionals for your celebration."
+
+Never display fake availability, fabricated reviews, or false verification claims.
+
+---
+
+# 10. MULTI-STEP EVENT PLANNING FLOW
+
+When the customer clicks Start Planning, open a beautiful multi-step event enquiry experience.
+
+## Step 1: Event Type
+
+- Wedding.
+- Birthday.
+- Engagement.
+- Anniversary.
+- Baby Shower.
+- Corporate.
+- Private Party.
+- Other.
+
+## Step 2: Event Information
+
+- Event title.
+- Event date.
+- City.
+- Venue status: Already selected / Need venue.
+- Estimated guest count.
+
+## Step 3: Budget
+
+- Under ₹25,000.
+- ₹25,000–₹50,000.
+- ₹50,000–₹1,00,000.
+- ₹1,00,000–₹3,00,000.
+- ₹3,00,000–₹5,00,000.
+- ₹5,00,000+.
+- Custom budget.
+
+## Step 4: Required Services
+
+- Venue.
+- Catering.
+- Decoration.
+- Photography.
+- Makeup.
+- Entertainment.
+- Transportation.
+- Complete event management.
+
+## Step 5: Customer Information
+
+- Full name.
+- Phone number.
+- Email.
+- Additional requirements.
+
+## Step 6: Review and Submit
+
+Requirements:
+- Step indicator.
+- Form validation.
+- Back and Continue controls.
+- Preserve form data between steps.
+- Responsive layout.
+- Confirmation screen after successful backend submission.
+- Clear indication that submission is an enquiry, not a confirmed booking.
+
+Store submitted enquiries in MongoDB through the Express backend.
+
+Do not pretend that a real booking or payment has occurred.
+
+---
+
+# 11. AUTHENTICATION SYSTEM — MANDATORY
+
+This application MUST use a custom authentication system built with:
+
+- Node.js.
+- Express.js.
+- MongoDB.
+- Mongoose.
+- JWT.
+- bcrypt or bcryptjs.
+
+## ABSOLUTE RULE: NO FIREBASE
+
+Do not use:
+- Firebase.
+- Firebase Authentication.
+- Firebase Firestore.
+- Firebase Realtime Database.
+- Firebase SDK.
+- Any Firebase-based login or registration service.
+
+Do not use Firebase as a temporary authentication solution either.
+
+All authentication must be implemented using our own Node.js + Express.js + MongoDB backend.
+
+## 11.1 Authentication pages
+
+Create premium, responsive authentication pages matching the application's visual identity.
+
+### Sign Up page
+
+Fields:
+- Full name.
+- Email address.
+- Phone number.
+- Password.
+- Confirm password.
+- Accept terms and conditions.
+
+Requirements:
+- Client-side validation.
+- Backend validation.
+- Email uniqueness validation.
+- Password strength requirements.
+- Show/hide password.
+- Loading state.
+- Clear success and error messages.
+- Redirect after successful registration.
+
+### Login page
+
+Fields:
+- Email or phone number.
+- Password.
+- Remember me option if implemented securely.
+- Forgot password link.
+
+Requirements:
+- Show/hide password.
+- Form validation.
+- Loading state.
+- Incorrect credentials message.
+- Successful login redirects to the appropriate page.
+- Preserve the intended destination when login is required.
+
+### Forgot Password page
+
+- Customer enters registered email.
+- Backend generates a secure, time-limited reset token.
+- Send password-reset link through an email service.
+- Store only a hashed reset token in MongoDB.
+- Expire the reset token after a limited period.
+
+### Reset Password page
+
+- Validate reset token.
+- Allow the customer to set a new password.
+- Hash the new password before saving.
+- Invalidate the reset token after successful reset.
+- Display a confirmation message.
+
+### Logout
+
+- Clear authentication cookie.
+- Invalidate or revoke the session/token where applicable.
+- Clear user-specific frontend state.
+- Redirect to the appropriate public page.
+
+## 11.2 Authentication architecture
+
+Use JWT authentication with secure HTTP-only cookies as the preferred approach.
+
+Backend requirements:
+
+- Generate JWT after successful authentication.
+- Set JWT in an HTTP-only cookie.
+- Use secure cookies in production.
+- Configure SameSite appropriately for the deployment architecture.
+- Set an appropriate expiration time.
+- Never expose JWT secrets in frontend code.
+- Never store authentication tokens in localStorage or sessionStorage.
+- Validate authentication on protected backend routes.
+- Implement a logout endpoint that clears the cookie.
+- Handle expired and invalid tokens correctly.
+
+If refresh tokens are implemented, use secure storage, rotation, and revocation.
+
+Use environment variables for all secrets.
+
+## 11.3 User database model
+
+Create a Mongoose User model with fields such as:
+
+- name.
+- email.
+- phone.
+- password.
+- role.
+- profileImage.
+- isEmailVerified.
+- isActive.
+- passwordResetTokenHash.
+- passwordResetExpires.
+- createdAt.
+- updatedAt.
+
+Requirements:
+- Unique email index.
+- Appropriate phone validation.
+- Password must be hashed before saving.
+- Never return password hashes in API responses.
+- Use schema validation.
+- Do not expose private user information.
+
+Use appropriate defaults and avoid storing unnecessary personal information.
+
+## 11.4 User roles and permissions
+
+Support these roles:
+
+1. Customer.
+2. Event Manager.
+3. Vendor.
+4. Admin.
+
+### Customer
+
+Can:
+- Register and log in.
+- Update own profile.
+- Save event inspiration.
+- Save vendors and venues.
+- Create event enquiries.
+- View own enquiries.
+- View own events.
+- View proposals associated with own events.
+- Update permitted account information.
+
+### Event Manager
+
+Can:
+- Access assigned events.
+- View relevant customer requirements.
+- Update permitted event details.
+- Manage assigned event tasks.
+- Coordinate vendors.
+- Update event progress.
+
+### Vendor
+
+Can:
+- Access vendor dashboard.
+- Manage own business profile.
+- Manage service listings.
+- Submit service information.
+- View enquiries assigned to them.
+- Update permitted service details.
+
+### Admin
+
+Can:
+- Access the admin dashboard.
+- Manage users.
+- Manage vendors.
+- Manage events.
+- Manage enquiries.
+- Manage categories.
+- Manage services.
+- Manage proposals.
+- Manage platform content.
+
+IMPORTANT:
+- Never allow a customer to register directly as Admin.
+- Never trust a role sent from the frontend.
+- Assign public registration roles on the backend.
+- Restrict privileged role changes to authorised Admin operations.
+- Enforce role permissions on the backend, not only in React.
+
+## 11.5 Backend authentication API endpoints
+
+Create REST API endpoints such as:
+
+### Authentication
+
+POST /api/auth/register
+
+POST /api/auth/login
+
+POST /api/auth/logout
+
+GET /api/auth/me
+
+POST /api/auth/forgot-password
+
+POST /api/auth/reset-password
+
+PATCH /api/auth/change-password
+
+### User profile
+
+GET /api/users/profile
+
+PATCH /api/users/profile
+
+PATCH /api/users/profile-image
+
+Use appropriate authentication and validation middleware.
+
+## 11.6 Authentication middleware
+
+Implement reusable Express middleware:
+
+- protect: validates the user's JWT.
+- authorize: checks permitted user roles.
+- validateRequest: validates request data.
+- errorHandler: centralised API error handling.
+
+Example conceptual usage:
+
+- Public route: event inspiration.
+- Protected route: customer profile.
+- Customer-only route: create an event enquiry.
+- Event Manager route: manage assigned events.
+- Vendor route: manage vendor services.
+- Admin-only route: manage users and platform data.
+
+## 11.7 Frontend authentication state
+
+Use React Context API or an equivalent lightweight state-management solution.
+
+Create an AuthContext that supports:
+
+- Current user.
+- Authentication loading state.
+- Is authenticated.
+- Login function.
+- Register function.
+- Logout function.
+- Fetch current user.
+- Update profile.
+
+On application startup:
+- Call GET /api/auth/me.
+- Restore the authenticated user from the backend response.
+- Show a loading state while authentication is checked.
+- Do not incorrectly redirect users before authentication has been checked.
+
+Use credentials: "include" in frontend API requests when using cookie-based authentication.
+
+Configure CORS with the frontend origin and credentials enabled.
+
+## 11.8 Protected frontend routes
+
+Create protected route handling.
+
+Examples:
+
+- /profile — authenticated users.
+- /saved — authenticated users if account-based saving is enabled.
+- /my-events — authenticated customers.
+- /customer/dashboard — Customer.
+- /event-manager/dashboard — Event Manager.
+- /vendor/dashboard — Vendor.
+- /admin/dashboard — Admin.
+
+When an unauthenticated user tries to access a protected page:
+- Redirect to login.
+- Preserve the requested destination.
+- Redirect to that destination after successful login.
+
+When an authenticated user tries to access a role-restricted page:
+- Show an appropriate unauthorized page or redirect.
+- Do not expose protected information.
+
+Remember that frontend route protection is only for user experience. The Express backend must independently enforce authentication and authorization.
+
+---
+
+# 12. SAVED ITEMS AND PROFILE
+
+## Saved page
+
+- Saved event ideas.
+- Saved vendors.
+- Saved venues.
+- Remove from saved.
+- Empty state.
+
+For logged-out users, either:
+- Ask them to log in before saving, or
+- Allow temporary guest saving and migrate it after login.
+
+For authenticated users, persist saved records in MongoDB.
+
+Do not use localStorage as the permanent database for authenticated user data.
+
+## Profile page
+
+- Customer information.
+- My enquiries.
+- My events.
+- Payment information placeholder.
+- Saved items.
+- Account settings.
+- Change password.
+- Logout.
+
+## My Events page
+
+Show:
+- Event name.
+- Event date.
+- Event category.
+- Event status.
+- Assigned event manager.
+- Proposal status.
+- Event timeline.
+- Pending tasks.
+
+Fetch actual authenticated user's data from the backend.
+
+Use realistic demo data only for content that is not yet connected to the backend. Clearly distinguish sample data from actual bookings.
+
+---
+
+# 13. TECHNOLOGY STACK — STRICT REQUIREMENTS
+
+Select one frontend framework and use it consistently.
+
+## Frontend Option A: React + Vite
+
+- React.js.
+- Vite.
+- JavaScript.
+- JSX.
+- React Router DOM.
+- Tailwind CSS.
+- GSAP.
+- Lucide React.
+
+## Frontend Option B: Next.js
+
+- Next.js with App Router.
+- React.
+- JavaScript.
+- JSX.
+- Tailwind CSS.
+- GSAP.
+- Lucide React.
+
+### Framework selection rule
+
+Prefer React + Vite for a frontend-focused application with a separate Express backend.
+
+Prefer Next.js if SEO, server rendering, and future server-rendered event category and service pages are important.
+
+Before implementation, briefly explain the framework selection and then use that choice throughout the application.
+
+Do not mix Vite and Next.js architecture.
+
+## Backend stack — REQUIRED
+
+- Node.js.
+- Express.js.
+- MongoDB.
+- Mongoose.
+- JWT.
+- bcrypt or bcryptjs.
+- Cookie-parser.
+- CORS.
+- dotenv.
+- Express validation middleware.
+
+Use a separate backend application and keep frontend and backend responsibilities clearly separated.
+
+## Mandatory coding restrictions
+
+- JavaScript only.
+- JSX only for React components.
+- All React components must use `.jsx`.
+- No TypeScript.
+- No TSX.
+- Tailwind CSS for all visual styling.
+- No Bootstrap.
+- No Material UI.
+- No styled-components.
+- No CSS modules.
+- No Sass or SCSS.
+- No normal CSS files for component styling.
+- No unnecessary inline style objects.
+- No Firebase of any kind.
+
+Use Tailwind utility classes for responsive layouts, spacing, typography, colours, borders, and animations where supported.
+
+---
+
+# 14. ANIMATION STACK — GSAP
+
+Use GSAP selectively.
+
+Implement:
+- Hero text entrance.
+- Image reveal.
+- Drawer slide animation.
+- Scroll-triggered section reveals.
+- Subtle hover effects.
+- Category interactions.
+- Smooth transitions.
+
+Use ScrollTrigger only when it improves the experience.
+
+Use proper animation cleanup in React, preferably with useGSAP or GSAP context.
+
+Respect prefers-reduced-motion.
+
+Avoid heavy animation that makes the mobile website slow.
+
+Do not animate every element.
+
+The interface should remain elegant and smooth.
+
+---
+
+# 15. ICONS AND FORM LIBRARIES
+
+Use:
+- Lucide React for icons.
+- React Router DOM for routing in Vite.
+- Next.js App Router for routing in Next.js.
+- React Context API for authentication and shared state.
+- React Hook Form and Zod optionally for form validation.
+
+Avoid unnecessary libraries.
+
+---
+
+# 16. PROJECT STRUCTURE
+
+Use a clean separation between frontend and backend.
+
+Recommended project structure:
+
+event-management/
+  frontend/
+    src/
+      assets/
+      components/
+        layout/
+          Header.jsx
+          MobileBottomNav.jsx
+          SideDrawer.jsx
+          Footer.jsx
+        common/
+          Button.jsx
+          SectionHeading.jsx
+          ImageCard.jsx
+          SearchBar.jsx
+          CategoryCard.jsx
+          VendorCard.jsx
+          EventCard.jsx
+        auth/
+          AuthLayout.jsx
+          LoginForm.jsx
+          RegisterForm.jsx
+          ProtectedRoute.jsx
+        home/
+          HeroSection.jsx
+          EventStories.jsx
+          TrendingEvents.jsx
+          ServiceCategories.jsx
+          PopularNearYou.jsx
+          HowItWorks.jsx
+        planner/
+          EventPlanner.jsx
+          PlannerSteps.jsx
+        profile/
+          ProfileLayout.jsx
+      pages/
+        Home.jsx
+        Explore.jsx
+        Wedding.jsx
+        Birthday.jsx
+        Anniversary.jsx
+        Engagement.jsx
+        Corporate.jsx
+        ServiceDetails.jsx
+        Login.jsx
+        Register.jsx
+        ForgotPassword.jsx
+        ResetPassword.jsx
+        Saved.jsx
+        Profile.jsx
+        MyEvents.jsx
+        NotFound.jsx
+      context/
+        AuthContext.jsx
+        AppContext.jsx
+      data/
+        events.js
+        services.js
+        vendors.js
+        navigation.js
+      hooks/
+      services/
+        api.js
+        authService.js
+        eventService.js
+      utils/
+      App.jsx
+      main.jsx
+
+  backend/
+    src/
+      config/
+        db.js
+      controllers/
+        authController.js
+        userController.js
+        eventController.js
+        vendorController.js
+      models/
+        User.js
+        Event.js
+        Vendor.js
+        Enquiry.js
+      routes/
+        authRoutes.js
+        userRoutes.js
+        eventRoutes.js
+        vendorRoutes.js
+      middleware/
+        authMiddleware.js
+        roleMiddleware.js
+        errorMiddleware.js
+      services/
+        emailService.js
+      utils/
+        generateToken.js
+        ApiError.js
+      app.js
+      server.js
+    .env.example
+    package.json
+
+  README.md
+
+Adapt the structure when Next.js is selected, but keep the Express backend separate.
+
+Do not put the entire application inside one file.
+
+Keep components, controllers, routes, models, and business logic separated.
+
+---
+
+# 17. DATABASE DESIGN
+
+Use MongoDB with Mongoose.
+
+Create models as required:
+
+## User
+
+- name.
+- email.
+- phone.
+- password.
+- role.
+- profileImage.
+- isEmailVerified.
+- isActive.
+- passwordResetTokenHash.
+- passwordResetExpires.
+- timestamps.
+
+## Event
+
+- title.
+- eventType.
+- eventDate.
+- city.
+- venueStatus.
+- guestCount.
+- budget.
+- requiredServices.
+- customer.
+- assignedEventManager.
+- status.
+- timestamps.
+
+## Enquiry
+
+- customer.
+- eventDetails.
+- requestedServices.
+- additionalRequirements.
+- status.
+- timestamps.
+
+## Vendor
+
+- businessName.
+- owner.
+- category.
+- description.
+- location.
+- services.
+- pricing.
+- portfolio.
+- status.
+- timestamps.
+
+## SavedItem
+
+- user.
+- itemType.
+- itemId.
+- timestamps.
+
+Use proper references, validation, indexing, and ownership checks.
+
+Do not duplicate user information unnecessarily.
+
+---
+
+# 18. SECURITY REQUIREMENTS
+
+Security is mandatory, especially for authentication and customer information.
+
+Implement:
+
+- Password hashing using bcrypt.
+- JWT verification.
+- HTTP-only cookies.
+- Secure cookie settings in production.
+- Environment-based secrets.
+- Request validation.
+- Centralised error handling.
+- Rate limiting for authentication endpoints.
+- Login attempt protection.
+- CORS restrictions.
+- Protection against mass assignment.
+- MongoDB query sanitisation.
+- Appropriate security headers using Helmet.
+- Ownership checks for customer resources.
+- Role-based authorisation.
+- Safe password-reset implementation.
+
+Never:
+- Store plaintext passwords.
+- Send password hashes to the frontend.
+- Store JWT secrets in frontend code.
+- Trust user roles sent by the client.
+- Allow users to access another customer's private events.
+- Expose private database details in error responses.
+- Commit `.env` files to GitHub.
+
+Create `.env.example` with placeholder variable names, never real credentials.
+
+---
+
+# 19. FUTURE THIRD-PARTY SERVICES
+
+### Razorpay
+
+Customer payments and payment processing.
+
+Payment verification must happen on the backend.
+
+Never trust a frontend payment-success message without server-side verification.
+
+### ImageKit
+
+Image optimisation, event galleries, profile images, and media management.
+
+Keep private credentials on the server.
+
+### Gemini API
+
+AI-assisted event planning, budget suggestions, event ideas, and planning assistance.
+
+Call the Gemini API through the backend.
+
+Never expose the Gemini API key in frontend code.
+
+### Email provider
+
+Customer confirmations, account verification, and password-reset emails.
+
+### Maps/location service
+
+Venue locations and directions.
+
+Keep API credentials protected where required.
+
+---
+
+# 20. USER ROLES AND BUSINESS MODULES
+
+## User roles
+
+- Customer.
+- Event Manager.
+- Vendor.
+- Admin.
+
+## Business modules
+
+- Authentication.
+- Customer enquiries.
+- Event management.
+- Vendor management.
+- Proposal management.
+- Booking management.
+- Payment management.
+- Task management.
+- Guest management.
+- Notifications.
+- Reviews.
+- Reports and analytics.
+
+Implement authentication and the foundational user model first.
+
+Build additional modules using the same backend architecture.
+
+---
+
+# 21. RESPONSIVE REQUIREMENTS
+
+Design mobile first.
+
+Test:
+- 360px.
+- 375px.
+- 390px.
+- 430px.
+- Tablet.
+- 1024px laptop.
+- 1440px desktop.
+
+## Mobile
+
+- Fixed bottom navigation.
+- Side drawer.
+- Touch-friendly controls.
+- Horizontal category scrolling.
+- Large visual cards.
+- No horizontal page overflow.
+- Proper safe-area spacing.
+- Clear typography.
+- Comfortable spacing.
+
+## Desktop
+
+- Appropriate top navigation.
+- Wider editorial layouts.
+- Multi-column grids.
+- Large image compositions.
+- Proper maximum content width.
+- No unnecessary mobile UI.
+
+Do not simply scale the desktop design down.
+
+Build mobile layouts first.
+
+---
+
+# 22. FRONTEND FUNCTIONALITY
+
+Implement working interactions:
+
+- React Router navigation or Next.js routing.
+- Mobile bottom navigation.
+- Desktop navigation.
+- Side drawer open and close.
+- Category navigation.
+- Search interface.
+- Event card navigation.
+- Vendor detail navigation.
+- Login and registration.
+- Logout.
+- Forgot and reset password.
+- Authentication persistence through backend cookies.
+- Current user restoration.
+- Protected routes.
+- Role-based dashboard access.
+- Save and unsave functionality.
+- Multi-step event enquiry form.
+- Backend form submission.
+- Form validation.
+- Profile page.
+- My Events.
+- Enquiry confirmation.
+- Loading states.
+- Error states.
+- Empty states.
+- Functional buttons and links.
+- Accessible labels.
+- Keyboard navigation.
+
+Do not create buttons that look functional but do nothing.
+
+Authentication must connect to the actual Express and MongoDB backend.
+
+Do not use fake login logic or mock authentication.
+
+For modules not yet implemented on the backend, clearly separate mock service functions from real API services.
+
+---
+
+# 23. PERFORMANCE AND CODE QUALITY
+
+- Use semantic HTML.
+- Create reusable JSX components.
+- Keep data separate from UI.
+- Use lazy loading for below-the-fold images.
+- Use stable React keys.
+- Avoid unnecessary re-renders.
+- Implement proper GSAP cleanup.
+- Avoid unnecessary dependencies.
+- Keep components understandable.
+- Add loading, error, and empty states.
+- Make all navigation links work.
+- Keep the code maintainable.
+- Avoid one huge component.
+- Avoid incomplete snippets.
+- Avoid placeholder buttons without functionality.
+- Keep frontend and backend code separate.
+- Use asynchronous error handling consistently.
+- Keep database operations in appropriate backend layers.
+
+---
+
+# 24. IMPLEMENTATION PHASES
+
+Follow this development order.
+
+## PHASE 1 — Project Setup and Architecture
+
+- Explain the selected frontend framework.
+- Create frontend and backend folders.
+- Configure React/Vite or Next.js.
+- Configure Tailwind CSS.
+- Set up Express.
+- Connect MongoDB.
+- Configure environment variables.
+- Install required dependencies.
+- Create project structure.
+- Verify frontend and backend run independently.
+
+## PHASE 2 — Authentication Backend
+
+Build:
+- MongoDB connection.
+- User model.
+- Registration API.
+- Login API.
+- Logout API.
+- Current-user API.
+- JWT generation and verification.
+- HTTP-only cookies.
+- Password hashing.
+- Authentication middleware.
+- Role-based authorisation.
+- Forgot-password and reset-password APIs.
+- Validation and error handling.
+
+Test authentication APIs before connecting the frontend.
+
+## PHASE 3 — Authentication Frontend
+
+Build:
+- Login page.
+- Registration page.
+- Forgot password page.
+- Reset password page.
+- AuthContext.
+- Authentication persistence.
+- Protected routes.
+- Role-based navigation.
+- Profile dropdown.
+- Logout functionality.
+
+Connect all authentication pages to the real Express APIs.
+
+## PHASE 4 — Main Layout
+
+Build:
+- Header.
+- SideDrawer.
+- MobileBottomNav.
+- Footer.
+- Responsive application layout.
+
+## PHASE 5 — Homepage
+
+Build:
+- HeroSection.
+- EventStories.
+- TrendingEvents.
+- ServiceCategories.
+- PopularNearYou.
+- InspirationCollections.
+- HowItWorks.
+- Final CTA.
+
+## PHASE 6 — Discovery
+
+Build:
+- Explore page.
+- Wedding page.
+- Birthday page.
+- Anniversary page.
+- Engagement page.
+- Corporate page.
+- Service detail pages.
+- Vendor detail pages.
+
+## PHASE 7 — Customer Features
+
+Build:
+- Search.
+- Saved items.
+- Profile.
+- My Events.
+- Multi-step event planner.
+- Enquiry confirmation.
+- Backend event enquiry integration.
+
+## PHASE 8 — Animations
+
+Add:
+- Hero entrance.
+- Image reveals.
+- Drawer animation.
+- Scroll animations.
+- Hover interactions.
+
+## PHASE 9 — Testing and Optimisation
+
+- Test every route.
+- Test mobile navigation.
+- Test drawer interactions.
+- Test registration.
+- Test login.
+- Test logout.
+- Test password reset.
+- Test authentication persistence after refresh.
+- Test protected routes.
+- Test role permissions.
+- Test backend API validation.
+- Test database operations.
+- Test forms.
+- Test saved items.
+- Fix responsive issues.
+- Fix console errors.
+- Optimise images.
+- Check performance.
+- Check security-sensitive flows.
+
+---
+
+# 25. ENVIRONMENT VARIABLES AND RUNNING THE PROJECT
+
+Provide `.env.example` files for both frontend and backend as required.
+
+Backend environment variables should include appropriate names such as:
+
+- PORT.
+- MONGODB_URI.
+- JWT_SECRET.
+- JWT_EXPIRES_IN.
+- FRONTEND_URL.
+- NODE_ENV.
+- EMAIL_SERVICE_CONFIGURATION.
+- PASSWORD_RESET_URL.
+
+Frontend should contain only public configuration, such as the backend API base URL.
+
+Do not expose JWT secrets, database credentials, email passwords, or private API keys in frontend environment variables.
+
+Provide installation and run instructions for:
+
+1. Frontend.
+2. Backend.
+3. MongoDB.
+4. Environment configuration.
+
+Explain how to run both servers locally.
+
+---
+
+# 26. FINAL DELIVERY REQUIREMENTS
+
+I want a complete working application, not just a landing page or static mockup.
+
+The result must feel like a real event-management startup product that can eventually serve customers and manage actual events.
+
+Prioritise:
+
+1. Excellent mobile-first experience.
+2. Instagram-inspired navigation and discovery.
+3. Premium event photography.
+4. Functional side-panel navigation.
+5. Wedding, birthday, and other event categories.
+6. Service and vendor discovery.
+7. Real Node.js + Express.js + MongoDB authentication.
+8. Secure JWT authentication with HTTP-only cookies.
+9. Customer, Event Manager, Vendor, and Admin roles.
+10. Simple event enquiry and planning flow.
+11. Reusable JSX architecture.
+12. Tailwind CSS styling.
+13. GSAP animations.
+14. Responsive desktop experience.
+15. Future backend readiness.
+
+At the end, provide:
+
+- Complete folder structure.
+- Every required source file.
+- Frontend installation commands.
+- Backend installation commands.
+- MongoDB setup instructions.
+- Environment variable examples.
+- Run commands.
+- API endpoint documentation.
+- Authentication flow explanation.
+- Implemented features.
+- Role and permission explanation.
+- Remaining backend integrations.
+- Any external image or service dependencies.
+
+IMPORTANT:
+
+- Do not stop after building the homepage.
+- Do not stop after creating only the authentication UI.
+- Implement real registration and login through Express and MongoDB.
+- Do not use Firebase or any Firebase service.
+- Do not return pseudocode or incomplete code.
+- Do not leave missing imports or undefined components.
+- Do not create fake authentication.
+- Do not store passwords or authentication tokens insecurely.
+- Do not trust frontend role information for authorisation.
+- Do not expose private environment variables.
+- When working in an existing repository, inspect its structure before making changes.
+- Preserve existing working functionality and avoid unnecessary rewrites.
+
+All React components must use `.jsx`. Use JavaScript only. Use Tailwind CSS utility classes for styling. No TypeScript, TSX, regular CSS styling files, or Firebase.
+
+Build the application phase by phase, test each phase, and then continue to the next phase.
