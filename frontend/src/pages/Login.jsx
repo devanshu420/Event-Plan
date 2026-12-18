@@ -244,7 +244,7 @@ export default function Login() {
                 </p>
               </div>
               <Button type="submit" variant="primary" disabled={otpLoading} className="w-full">
-                {otpLoading ? 'Sending OTP...' : 'Send WhatsApp Login OTP'}
+                {otpLoading ? 'Sending OTP...' : 'Send Login OTP'}
               </Button>
             </form>
           ) : (

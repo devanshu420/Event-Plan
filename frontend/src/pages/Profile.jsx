@@ -15,7 +15,7 @@ export default function Profile() {
   const [profileForm, setProfileForm] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
-    city: user?.city || 'Indore',
+    city: user?.city || 'Orai',
   });
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -29,7 +29,7 @@ export default function Profile() {
 
   useEffect(() => {
     if (user) {
-      setProfileForm({ name: user.name || '', phone: user.phone || '', city: user.city || 'Indore' });
+      setProfileForm({ name: user.name || '', phone: user.phone || '', city: user.city || 'Orai' });
       eventService
         .getMyNotifications()
         .then((res) => setNotifications(res.notifications || []))

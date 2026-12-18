@@ -84,7 +84,7 @@ export default function VenuesPage() {
             type="text"
             value={filters.city}
             onChange={(e) => setFilters((p) => ({ ...p, city: e.target.value }))}
-            placeholder="City (e.g., Indore)"
+            placeholder="City (e.g., Orai)"
             aria-label="Filter by city"
             className="h-11 px-3 rounded-md border border-[#E9E2D8] text-sm"
           />

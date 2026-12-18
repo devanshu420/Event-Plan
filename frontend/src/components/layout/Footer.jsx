@@ -73,7 +73,7 @@ export default function Footer() {
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#FFFFFF]/55">
           <p>© {new Date().getFullYear()} Utsava Celebrations. All rights reserved.</p>
-          <p>Indore · Bhopal · Ujjain · Dewas</p>
+          <p>Orai · Konch · Jalaun · Ait</p>
         </div>
       </div>
     </footer>

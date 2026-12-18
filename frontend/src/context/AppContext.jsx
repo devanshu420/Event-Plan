@@ -20,7 +20,7 @@ export function AppProvider({ children }) {
   const { isAuthenticated, user } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [selectedCity, setSelectedCity] = useState('Indore');
+  const [selectedCity, setSelectedCity] = useState('Orai');
   const [savedItems, setSavedItems] = useState([]);
   const [savedLoading, setSavedLoading] = useState(false);
   const [toast, setToast] = useState(null);

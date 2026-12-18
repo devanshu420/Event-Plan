@@ -1,15 +1,22 @@
-import { useState } from 'react';
-import { TRENDING_EVENTS } from '../../data/events';
-import SectionHeading from '../common/SectionHeading';
-import EventCard from '../common/EventCard';
+import { useState } from "react";
+import { TRENDING_EVENTS } from "../../data/events";
+import SectionHeading from "../common/SectionHeading";
+import EventCard from "../common/EventCard";
 
-const FILTER_TABS = ['All', 'Weddings', 'Birthdays', 'Engagements', 'Anniversaries', 'Corporate Events'];
+const FILTER_TABS = [
+  "All",
+  "Weddings",
+  "Birthdays",
+  "Engagements",
+  "Anniversaries",
+  "Corporate Events",
+];
 
 export default function TrendingEvents() {
-  const [activeFilter, setActiveFilter] = useState('All');
+  const [activeFilter, setActiveFilter] = useState("All");
 
   const filtered =
-    activeFilter === 'All'
+    activeFilter === "All"
       ? TRENDING_EVENTS
       : TRENDING_EVENTS.filter((item) => item.category === activeFilter);
 
@@ -18,7 +25,7 @@ export default function TrendingEvents() {
       <SectionHeading
         kicker="Visual Discovery Feed"
         title="Trending Event Inspiration"
-        subtitle="Save looks that resonate with your celebration style — our Indore planners turn saved ideas into customised proposals."
+        subtitle="Save looks that resonate with your celebration style — our Orai planners turn saved ideas into customised proposals."
         actionLabel="Explore All"
         actionTo="/explore"
       />
@@ -39,8 +46,8 @@ export default function TrendingEvents() {
               onClick={() => setActiveFilter(tab)}
               className={`min-h-[40px] px-4 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
-                  ? 'bg-[#171717] text-[#FFFFFF] border-[#171717]'
-                  : 'bg-[#FFFFFF] text-[#77716A] border-[#E9E2D8] hover:text-[#171717] hover:border-[#C4A477]'
+                  ? "bg-[#171717] text-[#FFFFFF] border-[#171717]"
+                  : "bg-[#FFFFFF] text-[#77716A] border-[#E9E2D8] hover:text-[#171717] hover:border-[#C4A477]"
               }`}
             >
               {tab}
@@ -49,7 +56,7 @@ export default function TrendingEvents() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-stretch">
         {filtered.map((event) => (
           <EventCard key={event.id} event={event} />
         ))}

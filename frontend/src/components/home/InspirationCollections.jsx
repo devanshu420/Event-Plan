@@ -8,7 +8,7 @@ export default function InspirationCollections() {
       <SectionHeading
         kicker="Curated Moodboards"
         title="Event Inspiration Collections"
-        subtitle="Editorial themes curated by our Indore design desk to help families and hosts articulate their vision effortlessly."
+        subtitle="Editorial themes curated by our Orai design desk to help families and hosts articulate their vision effortlessly."
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">

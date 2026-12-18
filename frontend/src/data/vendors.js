@@ -1,8 +1,8 @@
 import { MEDIA } from './media';
 
 /**
- * Demo showcase listings representing the style of Indore venues and service partners
- * coordinated by the Utsava managed planning team.
+ * Demo showcase listings representing venues and service partners
+ * across Orai, Konch, Jalaun and Ait, Uttar Pradesh.
  * Explicitly marked as Demo Showcase — never makes false verification or availability claims.
  */
 export const DEMO_VENDORS = [
@@ -12,12 +12,12 @@ export const DEMO_VENDORS = [
     businessName: 'Malwa Courtyard & Lawns',
     category: 'Venues',
     serviceSlug: 'venues',
-    location: 'Bypass Road, Indore',
+    location: 'Orai, Jalaun, Uttar Pradesh',
     isDemo: true,
     startingPrice: 'On enquiry · Demo estimate from ₹2,40,000',
     capacity: 'Up to 600 guests',
     description:
-      'An open-sky sandstone courtyard paired with an adjoining manicured lawn and indoor heritage hall, suited for multi-day Indore weddings and twilight receptions.',
+      'An open-sky sandstone courtyard paired with an adjoining manicured lawn and indoor heritage hall, suited for multi-day weddings and twilight receptions.',
     servicesOffered: [
       'Main sandstone courtyard',
       'Adjoining garden lawn',
@@ -32,7 +32,7 @@ export const DEMO_VENDORS = [
     businessName: 'Kora Floral & Space Atelier',
     category: 'Decoration',
     serviceSlug: 'decoration',
-    location: 'Vijay Nagar, Indore',
+    location: 'Konch, Jalaun, Uttar Pradesh',
     isDemo: true,
     startingPrice: 'On enquiry · Demo estimate from ₹85,000',
     capacity: 'Intimate to 500+ guest setups',
@@ -52,14 +52,14 @@ export const DEMO_VENDORS = [
     businessName: 'The Rajwada Table Kitchens',
     category: 'Catering',
     serviceSlug: 'catering',
-    location: 'Palasia, Indore',
+    location: 'Jalaun, Uttar Pradesh',
     isDemo: true,
     startingPrice: 'On enquiry · Demo estimate from ₹1,250 / plate',
     capacity: '40 to 1,200 guests',
     description:
-      'Hospitality-led catering collective pairing heritage Malwa & royal Indian courses with artisanal brass presentation and attentive table service.',
+      'Hospitality-led catering collective pairing regional Bundelkhandi & royal Indian courses with artisanal brass presentation and attentive table service.',
     servicesOffered: [
-      'Regional Malwa & royal Indian menus',
+      'Regional Bundelkhandi & royal Indian menus',
       'Contemporary grazing & live chaat counters',
       'Heirloom brass & stoneware styling',
       'Trained hospitality & buffet captains',
@@ -72,7 +72,7 @@ export const DEMO_VENDORS = [
     businessName: 'Nocturne Editorial & Films',
     category: 'Photography',
     serviceSlug: 'photography',
-    location: 'AB Road, Indore',
+    location: 'Ait, Jalaun, Uttar Pradesh',
     isDemo: true,
     startingPrice: 'On enquiry · Demo estimate from ₹75,000 / day',
     capacity: 'Weddings, engagements & portraits',
@@ -92,7 +92,7 @@ export const DEMO_VENDORS = [
     businessName: 'The Pavilion House',
     category: 'Venues',
     serviceSlug: 'venues',
-    location: 'Super Corridor, Indore',
+    location: 'Orai, Jalaun, Uttar Pradesh',
     isDemo: true,
     startingPrice: 'On enquiry · Demo estimate from ₹1,10,000',
     capacity: '40 to 250 guests',
@@ -112,7 +112,7 @@ export const DEMO_VENDORS = [
     businessName: 'Meridian Stage & Sound',
     category: 'Entertainment',
     serviceSlug: 'entertainment',
-    location: 'Scheme 78, Indore',
+    location: 'Konch, Jalaun, Uttar Pradesh',
     isDemo: true,
     startingPrice: 'On enquiry · Demo estimate from ₹60,000',
     capacity: 'Sangeets, galas & conferences',

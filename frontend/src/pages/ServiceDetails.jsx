@@ -44,7 +44,7 @@ export default function ServiceDetails() {
         <div className="lg:col-span-6 flex flex-col justify-between">
           <div>
             <p className="text-xs font-medium text-[#77716A] mb-2.5">
-              Managed Event Services · Indore
+              Managed Event Services · Orai
             </p>
             <h1 className="font-serif text-3xl sm:text-5xl font-medium text-[#171717] leading-tight">
               {service.fullTitle}
@@ -95,10 +95,10 @@ export default function ServiceDetails() {
         </div>
       </div>
 
-      {/* Indore Showcase */}
+      {/* Orai Showcase */}
       <section className="pt-12">
         <SectionHeading
-          kicker="Indore Demo Showcase"
+          kicker="Orai Demo Showcase"
           title={`Representative ${service.name} Partners`}
           subtitle="All partners are vetted and coordinated directly by your Utsava event manager after confirming your date and guest count."
         />

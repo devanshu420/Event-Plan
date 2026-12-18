@@ -71,7 +71,7 @@ export default function SearchOverlay() {
       className="fixed inset-0 z-50 bg-[#171717]/45 backdrop-blur-xs flex items-start justify-center p-4 sm:pt-16"
       role="dialog"
       aria-modal="true"
-      aria-label="Search celebrations, services, and Indore venues"
+      aria-label="Search celebrations, services, and Orai venues"
       onClick={() => setSearchOpen(false)}
     >
       <div
@@ -85,7 +85,7 @@ export default function SearchOverlay() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search weddings, Haldi, Indore venues, catering..."
+            placeholder="Search weddings, Haldi, Orai venues, catering..."
             className="w-full bg-transparent text-sm sm:text-base text-[#171717] placeholder:text-[#77716A] focus:outline-none"
           />
           <button
@@ -125,7 +125,7 @@ export default function SearchOverlay() {
                 No matches for "{query}"
               </p>
               <p className="mt-1 text-sm text-[#77716A]">
-                Share your requirements directly and our Indore planning team will curate options for you.
+                Share your requirements directly and our Orai planning team will curate options for you.
               </p>
               <Link
                 to="/plan"
@@ -200,7 +200,7 @@ export default function SearchOverlay() {
               {results.vendors.length > 0 && (
                 <div>
                   <p className="text-xs font-medium text-[#77716A] mb-2.5">
-                    Indore Demo Showcase
+                    Orai Demo Showcase
                   </p>
                   <div className="divide-y divide-[#E9E2D8]">
                     {results.vendors.map((v) => (

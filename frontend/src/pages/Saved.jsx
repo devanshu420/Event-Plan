@@ -84,7 +84,7 @@ export default function Saved() {
             Nothing saved here yet
           </h2>
           <p className="mt-2 text-sm text-[#77716A] leading-relaxed">
-            Tap the heart icon on any celebration look, Indore venue, or service partner to build your personal moodboard.
+            Tap the heart icon on any celebration look, Orai venue, or service partner to build your personal moodboard.
           </p>
           <div className="mt-6">
             <Button to="/explore" variant="primary">

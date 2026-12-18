@@ -19,7 +19,7 @@ const siteContentSchema = new mongoose.Schema(
     },
     featuredCities: {
       type: [String],
-      default: ['Indore', 'Bhopal', 'Ujjain', 'Dewas'],
+      default: ['Orai', 'Konch', 'Jalaun', 'Ait'],
     },
     announcementBanner: {
       type: String,

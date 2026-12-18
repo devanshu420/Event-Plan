@@ -14,7 +14,7 @@ const TABS = [
   { id: 'all', label: 'All Discovery' },
   { id: 'events', label: 'Event Ideas' },
   { id: 'services', label: 'Services' },
-  { id: 'vendors', label: 'Indore Showcase' },
+  { id: 'vendors', label: 'Orai Showcase' },
 ];
 
 export default function Explore() {
@@ -95,7 +95,7 @@ export default function Explore() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E9E2D8]">
         <div className="max-w-2xl">
           <p className="text-xs font-medium text-[#77716A] mb-2">
-            Explore Indore Celebrations
+            Explore Orai Celebrations
           </p>
           <h1 className="font-serif text-3xl sm:text-4xl font-medium text-[#171717] leading-tight">
             Discover Ideas, Services &amp; Curated Spaces
@@ -224,10 +224,10 @@ export default function Explore() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
               <h2 className="font-serif text-2xl font-medium text-[#171717]">
-                Indore Venues &amp; Service Showcase
+                Orai Venues &amp; Service Showcase
               </h2>
               <p className="mt-1 text-xs text-[#77716A]">
-                Representative Indore demo listings alongside curated partner submissions. Live availability is confirmed by your planner.
+                Representative Orai demo listings alongside curated partner submissions. Live availability is confirmed by your planner.
               </p>
             </div>
             <Button to="/plan" variant="primary" size="sm">

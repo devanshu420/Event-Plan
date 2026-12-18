@@ -126,7 +126,7 @@ export async function registerCustomer(req, res, next) {
       phone,
       password,
       role: 'CUSTOMER',
-      city: city || 'Indore',
+      city: city || 'Orai',
       isEmailVerified: false,
       isMobileVerified: false,
       accountStatus: 'ACTIVE',
@@ -134,7 +134,7 @@ export async function registerCustomer(req, res, next) {
 
     await CustomerProfile.create({
       userId: user._id,
-      preferredCity: city || 'Indore',
+      preferredCity: city || 'Orai',
     });
 
    let emailDispatch = { dispatched: false };
@@ -209,7 +209,7 @@ export async function registerVendor(req, res, next) {
       phone: data.phone,
       password: data.password,
       role: 'VENDOR',
-      city: data.city || 'Indore',
+      city: data.city || 'Orai',
       isEmailVerified: false,
       isMobileVerified: false,
       accountStatus: 'ACTIVE',
@@ -239,8 +239,8 @@ export async function registerVendor(req, res, next) {
       additionalCategories: data.additionalCategories || [],
       description: data.description,
       businessAddress: data.businessAddress || '',
-      city: data.city || 'Indore',
-      serviceAreas: serviceAreas.length ? serviceAreas : [data.city || 'Indore'],
+      city: data.city || 'Orai',
+      serviceAreas: serviceAreas.length ? serviceAreas : [data.city || 'Orai'],
       travelRadiusKm: data.travelRadiusKm || 50,
       experienceYears: data.experienceYears || 0,
       teamSize: data.teamSize || 1,
@@ -916,7 +916,7 @@ export async function claimInitialAdmin(req, res, next) {
       phone: cleanPhone,
       password,
       role: 'ADMIN',
-      city: 'Indore',
+      city: 'Orai',
       isEmailVerified: true,
       emailVerifiedAt: new Date(),
     });

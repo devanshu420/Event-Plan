@@ -8,7 +8,7 @@ export default function NotFound() {
         We could not find that page.
       </h1>
       <p className="mt-3 text-sm text-[#77716A] leading-relaxed">
-        The celebration page or link you followed may have moved. Explore our curated Indore event inspiration instead.
+        The celebration page or link you followed may have moved. Explore our curated Orai event inspiration instead.
       </p>
       <div className="mt-7 flex items-center justify-center gap-3">
         <Button to="/" variant="primary">

@@ -152,7 +152,7 @@ export default function BecomeVendor() {
             Become a Vendor Partner
           </h1>
           <p className="text-sm text-[#77716A] leading-relaxed">
-            Connect with families and corporate planners across Indore and expanding cities. Submit your business profile for admin verification and receive coordinated event enquiries.
+            Connect with families and corporate planners across Orai and expanding cities. Submit your business profile for admin verification and receive coordinated event enquiries.
           </p>
 
           <div className="bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl p-5 space-y-3">

@@ -8,7 +8,7 @@ export default function ServiceCategories() {
       <SectionHeading
         kicker="Single-Point Coordination"
         title="Explore Services"
-        subtitle="From heritage Indore lawns to floral architecture, catering, and full execution — coordinated by one dedicated Utsava team."
+        subtitle="From heritage Orai lawns to floral architecture, catering, and full execution — coordinated by one dedicated Utsava team."
         actionLabel="Browse Directory"
         actionTo="/explore?tab=services"
       />

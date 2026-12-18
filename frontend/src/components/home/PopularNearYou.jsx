@@ -6,8 +6,8 @@ export default function PopularNearYou() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-t border-[#E9E2D8] reveal-section">
       <SectionHeading
-        kicker="Indore Local Discovery · Demo Showcase"
-        title="Popular Near Indore"
+        kicker="Orai Local Discovery · Demo Showcase"
+        title="Popular Near Orai"
         subtitle="Preview representative venues and service partners across Vijay Nagar, Bypass Road, Palasia, and Super Corridor. Our event team confirms live availability and pricing directly for your date."
         actionLabel="View All Partners"
         actionTo="/explore?tab=vendors"

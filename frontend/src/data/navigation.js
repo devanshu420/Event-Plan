@@ -1,4 +1,4 @@
-export const CITIES = ['Indore', 'Bhopal', 'Ujjain', 'Dewas'];
+export const CITIES = ['Orai', 'Konch', 'Jalaun', 'Ait'];
 
 export const DRAWER_SECTIONS = {
   events: [

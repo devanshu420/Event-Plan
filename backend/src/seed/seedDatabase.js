@@ -21,6 +21,8 @@ const DEMO_IMAGES = {
   corporate: '/src/assets/images/event_corporate_gala_1797332418153.jpg',
 };
 
+const DEMO_VENDOR_PASSWORD = 'DemoVendorPassword123';
+
 export async function runSeed() {
   // 1. Seed Vendor Categories
   for (let i = 0; i < DEFAULT_VENDOR_CATEGORIES.length; i += 1) {
@@ -32,12 +34,14 @@ export async function runSeed() {
     );
   }
 
-  // 2. Optional Admin from environment variables (never hardcoded!)
+  // 2. Optional Admin from environment variables
   const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
   const adminPhone = process.env.SEED_ADMIN_PHONE?.trim();
+
   if (adminEmail && adminPassword && adminPhone) {
     const existingAdmin = await User.findOne({ email: adminEmail });
+
     if (!existingAdmin) {
       await User.create({
         name: 'Platform Administrator',
@@ -45,7 +49,7 @@ export async function runSeed() {
         phone: adminPhone,
         password: adminPassword,
         role: 'ADMIN',
-        city: 'Indore',
+        city: 'Orai',
         isEmailVerified: true,
         emailVerifiedAt: new Date(),
       });
@@ -56,12 +60,12 @@ export async function runSeed() {
   // 3. Seed Demo Venues
   const demoVenues = [
     {
-      name: 'Malwa Courtyard & Lawns (Demo)',
+      name: 'Orai Courtyard & Lawns (Demo)',
       slug: 'malwa-courtyard-lawns',
       venueType: 'Garden',
-      city: 'Indore',
-      location: 'Bypass Road, Indore',
-      address: 'Bypass Road, Near Bicholi Mardana, Indore',
+      city: 'Orai',
+      location: 'Kalpi Road, Orai',
+      address: 'Kalpi Road, Near Ram Leela Ground, Orai, Jalaun',
       capacityMin: 120,
       capacityMax: 650,
       indoorOutdoor: 'BOTH',
@@ -71,7 +75,7 @@ export async function runSeed() {
       isAccessible: true,
       facilities: ['Sandstone Courtyard', 'Manicured Lawn', 'Bridal Suite', 'Valet Parking', 'DG Backup'],
       indicativePrice: 240000,
-      description: 'Demo Showcase: Open-sky sandstone courtyard with adjoining lawn and 24 guest suites.',
+      description: 'Demo Showcase: Open-sky sandstone courtyard with adjoining lawn and 24 guest suites in Orai.',
       images: [DEMO_IMAGES.royalWedding, DEMO_IMAGES.intimateDinner],
       isDemo: true,
     },
@@ -79,9 +83,9 @@ export async function runSeed() {
       name: 'The Pavilion House Glasshouse (Demo)',
       slug: 'pavilion-house-indore',
       venueType: 'Banquet',
-      city: 'Indore',
-      location: 'Super Corridor, Indore',
-      address: 'Super Corridor, Indore',
+      city: 'Jalaun',
+      location: 'Jhansi Road, Jalaun',
+      address: 'Jhansi Road, Near Tehsil Office, Jalaun',
       capacityMin: 40,
       capacityMax: 280,
       indoorOutdoor: 'INDOOR',
@@ -91,17 +95,17 @@ export async function runSeed() {
       isAccessible: true,
       facilities: ['Air-Conditioned Hall', 'Daylight Glasshouse', 'Wheelchair Ramp', 'In-House AV'],
       indicativePrice: 110000,
-      description: 'Demo Showcase: Sunlit conservatory and acoustically treated banquet hall.',
+      description: 'Demo Showcase: Sunlit conservatory and acoustically treated banquet hall in Jalaun.',
       images: [DEMO_IMAGES.birthday, DEMO_IMAGES.corporate],
       isDemo: true,
     },
     {
-      name: 'Narmada Heritage Resort & Lawns (Demo)',
+      name: 'Betwa Heritage Resort & Lawns (Demo)',
       slug: 'narmada-heritage-resort',
       venueType: 'Resort',
-      city: 'Indore',
-      location: 'Rau-Pithampur Road, Indore',
-      address: 'Rau Circle, Indore',
+      city: 'Konch',
+      location: 'Konch-Kalpi Road, Konch',
+      address: 'Konch-Kalpi Road, Near Betwa Bridge, Konch, Jalaun',
       capacityMin: 200,
       capacityMax: 1200,
       indoorOutdoor: 'BOTH',
@@ -111,7 +115,7 @@ export async function runSeed() {
       isAccessible: true,
       facilities: ['Poolside Lawn', 'Banquet Hall', '52 Rooms', 'Helipad / Baraat Entry', 'Generator Backup'],
       indicativePrice: 360000,
-      description: 'Demo Showcase: Multi-function wedding resort suited for residential celebrations.',
+      description: 'Demo Showcase: Multi-function wedding resort suited for residential celebrations in Konch.',
       images: [DEMO_IMAGES.royalWedding, DEMO_IMAGES.haldiFloral],
       isDemo: true,
     },
@@ -119,9 +123,9 @@ export async function runSeed() {
       name: 'Vindhya Retreat Farmhouse (Demo)',
       slug: 'vindhya-retreat-farmhouse',
       venueType: 'Farmhouse',
-      city: 'Indore',
-      location: 'Ralamandal Road, Indore',
-      address: 'Ralamandal Foothills, Indore',
+      city: 'Ait',
+      location: 'Ait Road, Ait',
+      address: 'Ait Road, Near Jamuna Dham, Ait, Jalaun',
       capacityMin: 50,
       capacityMax: 220,
       indoorOutdoor: 'OUTDOOR',
@@ -131,36 +135,36 @@ export async function runSeed() {
       isAccessible: false,
       facilities: ['Garden Lawn', 'Courtyard Veranda', '6 Family Rooms'],
       indicativePrice: 85000,
-      description: 'Demo Showcase: Intimate hillside farmhouse ideal for Haldi, Mehendi, and sundowners.',
+      description: 'Demo Showcase: Intimate hillside farmhouse ideal for Haldi, Mehendi, and sundowners in Ait.',
       images: [DEMO_IMAGES.haldiFloral, DEMO_IMAGES.intimateDinner],
       isDemo: true,
     },
   ];
 
   for (const v of demoVenues) {
-    await Venue.updateOne({ slug: v.slug }, { $setOnInsert: v }, { upsert: true });
+    await Venue.updateOne({ slug: v.slug }, { $set: v }, { upsert: true });
   }
 
   // 4. Seed Demo Menus
   const demoMenus = [
     {
-      name: 'Malwa Royal Vegetarian Feast (Demo)',
+      name: 'Bundeli Royal Vegetarian Feast (Demo)',
       slug: 'malwa-royal-vegetarian-feast',
-      cuisineType: 'Regional Malwa & North Indian',
+      cuisineType: 'Regional Bundeli & North Indian',
       dietaryTags: ['VEGETARIAN', 'JAIN'],
       allergyHandling: true,
       dishCount: 18,
-      liveCounters: ['Indori Chaat Counter', 'Hot Jalebi & Rabri Station', 'Wood-Fired Kulcha'],
+      liveCounters: ['Orai Chaat Counter', 'Hot Jalebi & Rabri Station', 'Wood-Fired Kulcha'],
       servingFormat: 'Buffet with heirloom brass chafing & plated family VIP table',
       indicativePerPlatePrice: 1250,
       dishes: {
         starters: ['Dal Bafla Bites', 'Paneer Tikka Angara', 'Hara Bhara Kebab', 'Corn Cheese Balls'],
-        mains: ['Malwa Paneer Lababdar', 'Dal Tadka', 'Jodhpuri Gatte', 'Seasonal Sabzi', 'Veg Dum Biryani'],
+        mains: ['Bundeli Paneer Lababdar', 'Dal Tadka', 'Jodhpuri Gatte', 'Seasonal Sabzi', 'Veg Dum Biryani'],
         breadsAndRice: ['Tandoori Roti', 'Missi Roti', 'Garlic Naan', 'Jeera Pulao'],
         desserts: ['Mawa Bati', 'Moong Dal Halwa', 'Kesar Rasmalai'],
         beverages: ['Kesar Badam Thandai', 'Fresh Lime Mint Cooler'],
       },
-      description: 'Demo Menu: Pure vegetarian Malwa and royal banquet menu with dedicated Jain prep counter.',
+      description: 'Demo Menu: Pure vegetarian Bundeli and royal banquet menu with dedicated Jain prep counter.',
       images: [DEMO_IMAGES.catering],
       isDemo: true,
     },
@@ -191,7 +195,7 @@ export async function runSeed() {
     await Menu.updateOne({ slug: m.slug }, { $setOnInsert: m }, { upsert: true });
   }
 
-  // 5. Seed Demo Packages (Section 10)
+  // 5. Seed Demo Packages
   const demoPackages = [
     {
       name: 'Essential Celebration Package (Demo)',
@@ -369,7 +373,7 @@ export async function runSeed() {
     await Package.updateOne({ slug: pkg.slug }, { $setOnInsert: pkg }, { upsert: true });
   }
 
-  // 6. Seed Demo Vendors (clearly marked isDemo: true & approved so discovery works out of the box)
+  // 6. Seed Demo Vendors
   const demoVendorAccounts = [
     {
       email: 'demo.kora@utsava.demo',
@@ -379,8 +383,8 @@ export async function runSeed() {
       slug: 'kora-floral-atelier',
       vendorType: 'Stage and Mandap Decoration',
       additionalCategories: ['Decoration'],
-      city: 'Indore',
-      serviceAreas: ['Indore', 'Ujjain', 'Dewas'],
+      city: 'Orai',
+      serviceAreas: ['Orai', 'Jalaun', 'Konch', 'Ait'],
       experienceYears: 8,
       teamSize: 18,
       startingPrice: 85000,
@@ -400,16 +404,16 @@ export async function runSeed() {
       slug: 'rajwada-table-kitchens',
       vendorType: 'Catering / Food Provider',
       additionalCategories: ['Waiter / Serving Staff'],
-      city: 'Indore',
-      serviceAreas: ['Indore', 'Bhopal', 'Ujjain'],
+      city: 'Jalaun',
+      serviceAreas: ['Orai', 'Jalaun', 'Konch', 'Ait'],
       experienceYears: 12,
       teamSize: 45,
       startingPrice: 1250,
       unit: 'per plate',
-      description: 'Demo Partner: Hospitality-led catering collective pairing regional Malwa menus with trained banquet servers.',
+      description: 'Demo Partner: Hospitality-led catering collective pairing regional Bundeli menus with trained banquet servers.',
       portfolio: [{ type: 'IMAGE', url: DEMO_IMAGES.catering, title: 'Buffet Styling (Demo)' }],
-      categorySpecificDetails: { cuisines: ['Malwa Vegetarian', 'Jain', 'North Indian'], servingCapacity: 1500 },
-      serviceTitle: 'Royal Malwa Vegetarian Banquet (Demo)',
+      categorySpecificDetails: { cuisines: ['Bundeli Vegetarian', 'Jain', 'North Indian'], servingCapacity: 1500 },
+      serviceTitle: 'Royal Bundeli Vegetarian Banquet (Demo)',
       serviceModel: 'PER_PERSON',
       servicePrice: 1250,
     },
@@ -417,12 +421,12 @@ export async function runSeed() {
       email: 'demo.shamiyana@utsava.demo',
       phone: '+919000000103',
       ownerName: 'Vikram Patidar (Demo)',
-      businessName: 'Malwa Tent & German Hangar Co. (Demo)',
+      businessName: 'Jalaun Tent & German Hangar Co. (Demo)',
       slug: 'malwa-tent-hangar',
       vendorType: 'Tent Provider',
       additionalCategories: ['Furniture and Rental Equipment', 'Lighting and Sound'],
-      city: 'Indore',
-      serviceAreas: ['Indore', 'Dewas', 'Mhow', 'Ujjain'],
+      city: 'Konch',
+      serviceAreas: ['Orai', 'Jalaun', 'Konch', 'Ait'],
       experienceYears: 15,
       teamSize: 32,
       startingPrice: 48000,
@@ -442,8 +446,8 @@ export async function runSeed() {
       slug: 'atithya-serving-staff',
       vendorType: 'Waiter / Serving Staff',
       additionalCategories: ['Housekeeping / Cleaning', 'Event Support Staff'],
-      city: 'Indore',
-      serviceAreas: ['Indore', 'Ujjain'],
+      city: 'Orai',
+      serviceAreas: ['Orai', 'Jalaun', 'Konch', 'Ait'],
       experienceYears: 6,
       teamSize: 60,
       startingPrice: 1400,
@@ -463,8 +467,8 @@ export async function runSeed() {
       slug: 'nocturne-editorial-films',
       vendorType: 'Photographer',
       additionalCategories: ['Videographer'],
-      city: 'Indore',
-      serviceAreas: ['Indore', 'Bhopal', 'Udaipur'],
+      city: 'Jalaun',
+      serviceAreas: ['Orai', 'Jalaun', 'Konch', 'Ait'],
       experienceYears: 7,
       teamSize: 9,
       startingPrice: 75000,
@@ -483,8 +487,8 @@ export async function runSeed() {
       slug: 'meridian-stage-sound',
       vendorType: 'Lighting and Sound',
       additionalCategories: ['DJ / Entertainment'],
-      city: 'Indore',
-      serviceAreas: ['Indore', 'Bhopal'],
+      city: 'Ait',
+      serviceAreas: ['Orai', 'Jalaun', 'Konch', 'Ait'],
       experienceYears: 9,
       teamSize: 14,
       startingPrice: 55000,
@@ -499,20 +503,30 @@ export async function runSeed() {
 
   for (const item of demoVendorAccounts) {
     let user = await User.findOne({ email: item.email });
+
     if (!user) {
       user = await User.create({
         name: item.ownerName,
         email: item.email,
         phone: item.phone,
-        password: 'DemoVendorPassword123',
+        password: DEMO_VENDOR_PASSWORD,
         role: 'VENDOR',
         city: item.city,
         isEmailVerified: true,
         emailVerifiedAt: new Date(),
       });
+    } else {
+      user.name = item.ownerName;
+      user.phone = item.phone;
+      user.password = DEMO_VENDOR_PASSWORD;
+      user.city = item.city;
+      user.isEmailVerified = true;
+      user.emailVerifiedAt = user.emailVerifiedAt || new Date();
+      await user.save();
     }
 
     let vendor = await Vendor.findOne({ slug: item.slug });
+
     if (!vendor) {
       vendor = await Vendor.create({
         userId: user._id,
@@ -553,6 +567,32 @@ export async function runSeed() {
         unitLabel: item.unit,
         images: item.portfolio.map((p) => p.url),
       });
+    } else {
+      vendor.userId = user._id;
+      vendor.ownerName = item.ownerName;
+      vendor.businessName = item.businessName;
+      vendor.vendorType = item.vendorType;
+      vendor.additionalCategories = item.additionalCategories || [];
+      vendor.description = item.description;
+      vendor.city = item.city;
+      vendor.serviceAreas = item.serviceAreas;
+      vendor.experienceYears = item.experienceYears;
+      vendor.teamSize = item.teamSize;
+      vendor.categorySpecificDetails = item.categorySpecificDetails || {};
+      vendor.pricing = {
+        startingPrice: item.startingPrice,
+        pricingModel: item.serviceModel,
+        unit: item.unit,
+        displayLabel: `Indicative from ₹${item.startingPrice.toLocaleString('en-IN')} (${item.unit})`,
+        isPriceVerified: false,
+      };
+      vendor.portfolio = item.portfolio;
+      vendor.approvalStatus = 'APPROVED';
+      vendor.operationalStatus = 'ACTIVE';
+      vendor.isVerified = true;
+      vendor.isDemo = true;
+      vendor.approvedAt = vendor.approvedAt || new Date();
+      await vendor.save();
     }
   }
 
@@ -565,6 +605,7 @@ export async function runSeed() {
     { category: 'Birthdays', title: 'Sunlit Conservatory Soiree (Demo)', url: DEMO_IMAGES.birthday, isDemo: true },
     { category: 'Lighting & Stage', title: 'Modern Gala Stage Production (Demo)', url: DEMO_IMAGES.corporate, isDemo: true },
   ];
+
   for (const asset of mediaItems) {
     await MediaAsset.updateOne(
       { title: asset.title },
@@ -581,7 +622,7 @@ export async function runSeed() {
         heroHeadline: 'Make Every Celebration Unforgettable.',
         heroSubheading:
           'Plan weddings, family celebrations, and special events with the right venues, vendors, services, and expert coordination — all in one place.',
-        featuredCities: ['Indore', 'Bhopal', 'Ujjain', 'Dewas'],
+        featuredCities: ['Orai', 'Konch', 'Jalaun', 'Ait'],
         testimonials: [],
       },
     },

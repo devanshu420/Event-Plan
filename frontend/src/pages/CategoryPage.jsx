@@ -40,7 +40,7 @@ export default function CategoryPage() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/90 via-[#171717]/40 to-transparent" />
           <div className="relative z-10 p-6 sm:p-10 lg:p-12 max-w-2xl">
             <p className="text-xs font-medium text-[#C4A477] mb-2.5">
-              Indore Managed Planning · {config.name}
+              Orai Managed Planning · {config.name}
             </p>
             <h1 className="font-serif text-3xl sm:text-5xl font-medium text-[#FFFFFF] leading-tight">
               {config.headline}
@@ -145,7 +145,7 @@ export default function CategoryPage() {
           <SectionHeading
             kicker="Tailored Proposals"
             title={`${config.name} Planning Formats`}
-            subtitle="Every proposal is customised around your Indore venue, guest count, and priorities after a quick consultation."
+            subtitle="Every proposal is customised around your Orai venue, guest count, and priorities after a quick consultation."
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {config.packages.map((pkg) => (
@@ -175,10 +175,10 @@ export default function CategoryPage() {
         </section>
       )}
 
-      {/* Indore Showcase */}
+      {/* Orai Showcase */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 border-t border-[#E9E2D8]">
         <SectionHeading
-          kicker="Indore Demo Showcase"
+          kicker="Orai Demo Showcase"
           title="Venues & Professionals We Coordinate"
           subtitle="Demo showcase profiles — our planning desk verifies live dates and quotes directly for your enquiry."
         />

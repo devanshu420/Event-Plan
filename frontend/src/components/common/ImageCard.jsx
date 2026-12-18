@@ -29,7 +29,7 @@ export default function ImageCard({
           <span className="font-serif text-lg text-[#171717]">
             {fallbackTitle || alt}
           </span>
-          <span className="mt-1 text-xs text-[#77716A]">Utsava Indore</span>
+          <span className="mt-1 text-xs text-[#77716A]">Utsava Orai</span>
         </div>
       )}
       {children}

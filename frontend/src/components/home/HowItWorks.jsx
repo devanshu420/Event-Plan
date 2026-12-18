@@ -7,7 +7,7 @@ const STEPS = [
     number: '01',
     title: 'Tell us about your event',
     description:
-      'Share your occasion, approximate date, guest count, and preferred Indore neighbourhoods through a quick guided brief.',
+      'Share your occasion, approximate date, guest count, and preferred Orai neighbourhoods through a quick guided brief.',
   },
   {
     number: '02',
@@ -65,7 +65,7 @@ export default function HowItWorks() {
         <div className="bg-[#171717] text-[#FFFFFF] rounded-2xl px-6 py-12 sm:px-12 sm:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-xl">
             <p className="text-xs text-[#C4A477] mb-3">
-              Indore Planning Concierge
+              Orai Planning Concierge
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl font-medium leading-tight">
               Your celebration deserves something special.

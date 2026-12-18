@@ -7,7 +7,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
       <div className="hidden lg:block lg:col-span-5 relative bg-[#171717] overflow-hidden">
         <img
           src={MEDIA.heroWedding}
-          alt="Indore heritage wedding courtyard styled by Utsava"
+          alt="Orai heritage wedding courtyard styled by Utsava"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover opacity-80"
         />
@@ -18,7 +18,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
           </Link>
           <div className="max-w-md">
             <p className="text-xs text-[#C4A477] mb-3">
-              Indore Managed Celebrations
+              Orai Managed Celebrations
             </p>
             <h2 className="font-serif text-3xl leading-snug font-medium">
               One dedicated planning team from your first moodboard to the final toast.

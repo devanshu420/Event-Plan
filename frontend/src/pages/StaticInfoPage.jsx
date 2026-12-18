@@ -13,7 +13,7 @@ export default function StaticInfoPage({ page }) {
   const [vendorForm, setVendorForm] = useState({
     businessName: '',
     category: 'Venues',
-    location: 'Indore, Madhya Pradesh',
+    location: 'Orai, Uttar Pradesh',
     startingPrice: '',
     services: '',
     description: '',
@@ -43,13 +43,13 @@ export default function StaticInfoPage({ page }) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <p className="text-xs font-medium text-[#77716A] mb-2">
-          Partner Network · Indore
+          Partner Network · Orai
         </p>
         <h1 className="font-serif text-3xl sm:text-5xl font-medium text-[#171717] leading-tight">
           Partner with Utsava as a Curated Service Provider.
         </h1>
         <p className="mt-4 text-sm sm:text-base text-[#77716A] leading-relaxed max-w-2xl">
-          Utsava operates as a managed event-planning house. Rather than selling noisy leads, our Indore planning team works directly with reliable venues, caterers, florists, photographers, and production teams on real qualified celebrations.
+          Utsava operates as a managed event-planning house. Rather than selling noisy leads, our Orai planning team works directly with reliable venues, caterers, florists, photographers, and production teams on real qualified celebrations.
         </p>
 
         <div className="mt-8 bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl p-6 sm:p-8">
@@ -59,7 +59,7 @@ export default function StaticInfoPage({ page }) {
                 Sign in to submit your business profile
               </h2>
               <p className="text-sm text-[#77716A]">
-                Create an account or sign in first so our Indore curation desk can associate your submission with your profile. Approved partners receive access to the Vendor Dashboard.
+                Create an account or sign in first so our Orai curation desk can associate your submission with your profile. Approved partners receive access to the Vendor Dashboard.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <Button to="/login" variant="primary">
@@ -125,7 +125,7 @@ export default function StaticInfoPage({ page }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-[#171717] mb-1.5">
-                    Indore Location / Neighbourhood
+                    Orai Location / Neighbourhood
                   </label>
                   <input
                     type="text"
@@ -171,7 +171,7 @@ export default function StaticInfoPage({ page }) {
                   required
                   value={vendorForm.description}
                   onChange={(e) => setVendorForm((p) => ({ ...p, description: e.target.value }))}
-                  placeholder="Share your capacity, style, and recent Indore celebrations..."
+                  placeholder="Share your capacity, style, and recent Orai celebrations..."
                   className="w-full p-3.5 rounded-md border border-[#E9E2D8] text-sm focus:outline-none focus:border-[#171717]"
                 />
               </div>
@@ -189,20 +189,20 @@ export default function StaticInfoPage({ page }) {
   if (page === 'contact') {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        <p className="text-xs font-medium text-[#77716A] mb-2">Indore Planning Desk</p>
+        <p className="text-xs font-medium text-[#77716A] mb-2">Orai Planning Desk</p>
         <h1 className="font-serif text-3xl sm:text-5xl font-medium text-[#171717]">
           Speak With Our Planning Team
         </h1>
         <p className="mt-4 text-sm sm:text-base text-[#77716A] leading-relaxed max-w-2xl">
-          Have a specific date, multi-day family wedding, or corporate summit in mind? Visit our Indore desk or start a structured event brief directly.
+          Have a specific date, multi-day family wedding, or corporate summit in mind? Visit our Orai desk or start a structured event brief directly.
         </p>
 
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl p-6 space-y-4">
-            <h2 className="font-serif text-2xl text-[#171717]">Indore Studio</h2>
+            <h2 className="font-serif text-2xl text-[#171717]">Orai Studio</h2>
             <div className="text-sm text-[#77716A] space-y-2">
               <p className="text-[#171717] font-medium">Utsava Celebrations</p>
-              <p>Scheme 54, Vijay Nagar, Indore, Madhya Pradesh 452010</p>
+              <p>Scheme 54, Vijay Nagar, Orai, Uttar Pradesh 452010</p>
               <p>Hours: Tuesday – Sunday, 10:30 AM – 7:30 PM IST</p>
               <p>Email: concierge@utsava.in</p>
             </div>
@@ -217,7 +217,7 @@ export default function StaticInfoPage({ page }) {
               <div className="py-6 space-y-3">
                 <p className="font-serif text-2xl text-[#171717]">Note Received</p>
                 <p className="text-sm text-[#77716A]">
-                  Thank you for writing to our Indore desk. For faster venue and vendor shortlisting, submit a guided brief through Start Planning.
+                  Thank you for writing to our Orai desk. For faster venue and vendor shortlisting, submit a guided brief through Start Planning.
                 </p>
                 <Button to="/plan" variant="secondary">
                   Open Event Planner
@@ -264,7 +264,7 @@ export default function StaticInfoPage({ page }) {
   const CONTENT_MAP = {
     about: {
       kicker: 'About Utsava',
-      title: 'Managed Event Planning, Reimagined for Indore.',
+      title: 'Managed Event Planning, Reimagined for Orai.',
       lead: 'Utsava was created to replace fragmented vendor phone calls with visual discovery and one accountable planning team.',
       sections: [
         {
@@ -273,7 +273,7 @@ export default function StaticInfoPage({ page }) {
         },
         {
           heading: 'Human Verification First',
-          body: 'Technology helps you discover inspiration, compare themes, and organise requirements — while our human Indore planning desk personally verifies every venue date, menu tasting, and vendor commitment.',
+          body: 'Technology helps you discover inspiration, compare themes, and organise requirements — while our human Orai planning desk personally verifies every venue date, menu tasting, and vendor commitment.',
         },
       ],
     },
@@ -288,11 +288,11 @@ export default function StaticInfoPage({ page }) {
         },
         {
           heading: '02. Share Your Event Brief',
-          body: 'Use our 6-step planner to tell us your occasion, estimated date, Indore location preference, guest count, budget band, and required services.',
+          body: 'Use our 6-step planner to tell us your occasion, estimated date, Orai location preference, guest count, budget band, and required services.',
         },
         {
           heading: '03. Receive a Verified Custom Proposal',
-          body: 'An Indore Event Manager reviews your brief, checks real availability with curated partners, and shares a clear, itemised proposal.',
+          body: 'An Orai Event Manager reviews your brief, checks real availability with curated partners, and shares a clear, itemised proposal.',
         },
         {
           heading: '04. Managed Execution',
@@ -326,7 +326,7 @@ export default function StaticInfoPage({ page }) {
         },
         {
           heading: 'Showcase Profiles',
-          body: 'Demo showcase profiles illustrate representative celebration styles and estimates in Indore. Final selections are verified directly by your assigned Event Manager.',
+          body: 'Demo showcase profiles illustrate representative celebration styles and estimates in Orai. Final selections are verified directly by your assigned Event Manager.',
         },
       ],
     },
@@ -363,7 +363,7 @@ export default function StaticInfoPage({ page }) {
       <div className="mt-10 pt-8 border-t border-[#E9E2D8] flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-xs text-[#77716A]">
           <Check className="w-4 h-4 text-[#C4A477]" />
-          <span>Serving Indore, Madhya Pradesh</span>
+          <span>Serving Orai, Uttar Pradesh</span>
         </div>
         <div className="flex items-center gap-3">
           <Button to="/plan" variant="primary">
