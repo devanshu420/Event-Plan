@@ -41,6 +41,7 @@ export function createApiApp() {
     process.env.APP_URL,
     'http://localhost:3000',
     'http://localhost:5173',
+    'https://utsava-dev.vercel.app'
   ].filter(Boolean);
 
   app.use(
