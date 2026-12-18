@@ -9,7 +9,7 @@ import { useApp } from '../context/AppContext';
 export default function VerifyEmail() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user, fetchCurrentUser } = useAuth();
+  const { user } = useAuth();
   const { showToast } = useApp();
 
   const tokenParam = searchParams.get('token') || '';
@@ -23,16 +23,15 @@ export default function VerifyEmail() {
     if (!tokenParam) return;
     authService
       .verifyEmail({ token: tokenParam })
-      .then(async (res) => {
+      .then((res) => {
         setStatus('verified');
-        setMessage(res.message || 'Email verified successfully.');
-        await fetchCurrentUser();
+        setMessage(res.message || 'Email verified successfully. Please sign in to continue.');
       })
       .catch((err) => {
         setStatus('error');
         setMessage(err.message || 'Verification link is invalid or expired.');
       });
-  }, [tokenParam, fetchCurrentUser]);
+  }, [tokenParam]);
 
   const handleOtpVerify = async (e) => {
     e.preventDefault();
@@ -41,9 +40,8 @@ export default function VerifyEmail() {
     try {
       const res = await authService.verifyEmail({ email, otp });
       setStatus('verified');
-      setMessage(res.message || 'Email verified successfully.');
-      await fetchCurrentUser();
-      showToast('Email verified');
+      setMessage(res.message || 'Email verified successfully. Please sign in to continue.');
+      showToast('Email verified. Please sign in.');
     } catch (err) {
       setStatus('error');
       setMessage(err.message || 'Verification failed.');
@@ -85,8 +83,8 @@ export default function VerifyEmail() {
       )}
 
       {status === 'verified' ? (
-        <Button onClick={() => navigate('/profile')} variant="primary" className="w-full">
-          Continue to Account
+        <Button onClick={() => navigate('/login', { replace: true })} variant="primary" className="w-full">
+          Continue to Sign In
         </Button>
       ) : (
         <form onSubmit={handleOtpVerify} className="space-y-4">

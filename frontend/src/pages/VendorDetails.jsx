@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Heart, Check, ArrowLeft, MapPin, ShieldCheck, Users } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
 import { useApp } from '../context/AppContext';
+import { getOptimizedImageUrl } from '../utils/imagekit';
 import Button from '../components/common/Button';
 
 export default function VendorDetails() {
@@ -48,7 +49,10 @@ export default function VendorDetails() {
     );
   }
 
-  const gallery = (vendor.portfolio || []).map((p) => p.url).filter(Boolean);
+  const gallery = [
+    ...(vendor.profileImage ? [vendor.profileImage] : []),
+    ...(vendor.portfolio || []).map((p) => p.url).filter(Boolean),
+  ].filter((url, idx, arr) => arr.indexOf(url) === idx);
   const saved = isItemSaved('VENDOR', vendor.slug || vendor.id);
 
   return (
@@ -66,7 +70,7 @@ export default function VendorDetails() {
           <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#E9E2D8] bg-[#FFFFFF] flex items-center justify-center">
             {gallery[activeImage] ? (
               <img
-                src={gallery[activeImage]}
+                src={getOptimizedImageUrl(gallery[activeImage], { width: 1000 })}
                 alt={`${vendor.businessName} portfolio`}
                 className="w-full h-full object-cover"
               />
@@ -85,7 +89,7 @@ export default function VendorDetails() {
                     activeImage === idx ? 'border-[#171717] ring-1 ring-[#171717]' : 'border-[#E9E2D8]'
                   }`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <img src={getOptimizedImageUrl(img, { width: 320 })} alt="" loading="lazy" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>

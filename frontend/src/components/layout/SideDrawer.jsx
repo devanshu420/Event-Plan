@@ -4,6 +4,7 @@ import { X, ChevronRight, User as UserIcon } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { DRAWER_SECTIONS } from '../../data/navigation';
+import { getOptimizedImageUrl } from '../../utils/imagekit';
 
 export default function SideDrawer() {
   const { drawerOpen, setDrawerOpen, selectedCity } = useApp();
@@ -82,8 +83,16 @@ export default function SideDrawer() {
           {isAuthenticated ? (
             <div className="pb-4 border-b border-[#E9E2D8]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#F7F3EC] border border-[#E9E2D8] flex items-center justify-center text-sm font-medium text-[#171717] shrink-0">
-                  {user.name?.charAt(0)?.toUpperCase() || <UserIcon className="w-4 h-4" />}
+                <div className="w-10 h-10 rounded-full bg-[#F8F5EF] border border-[#EAE2D5] overflow-hidden flex items-center justify-center text-sm font-medium text-[#171717] shrink-0">
+                  {user.profileImage ? (
+                    <img
+                      src={getOptimizedImageUrl(user.profileImage, { width: 96, height: 96, focus: 'face' })}
+                      alt={user.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    user.name?.charAt(0)?.toUpperCase() || <UserIcon className="w-4 h-4" />
+                  )}
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-[#171717] truncate">{user.name}</p>

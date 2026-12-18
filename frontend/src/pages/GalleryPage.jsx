@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { catalogService } from '../services/catalogService';
 import Button from '../components/common/Button';
+import ImageCard from '../components/common/ImageCard';
 
 const GALLERY_CATEGORIES = ['All', 'Weddings', 'Decoration', 'Food & Menus', 'Intimate Events', 'Birthdays', 'Lighting & Stage'];
 
@@ -53,21 +54,26 @@ export default function GalleryPage() {
       ) : assets.length === 0 ? (
         <p className="text-sm text-[#77716A] py-10 text-center">No media items in this category yet.</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
           {assets.map((item) => (
-            <figure key={item.id || item._id} className="bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl overflow-hidden">
-              <div className="aspect-[4/3] bg-[#F7F3EC] relative">
-                <img src={item.url} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+            <figure key={item.id || item._id} className="bg-[#FFFFFF] border border-[#EAE2D5] rounded-xl overflow-hidden">
+              <ImageCard
+                src={item.url}
+                alt={item.title}
+                fallbackTitle={item.title}
+                optimizeWidth={720}
+                className="aspect-[4/3]"
+              >
                 {item.isDemo && (
-                  <span className="absolute top-3 right-3 px-2 py-0.5 rounded bg-[#FFFFFF]/90 text-[10px] font-semibold">
+                  <span className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 py-0.5 rounded bg-[#FFFFFF]/90 text-[10px] font-semibold">
                     Demo Showcase
                   </span>
                 )}
-              </div>
-              <figcaption className="p-4 flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-sm font-medium text-[#171717]">{item.title}</p>
-                  <p className="text-xs text-[#77716A]">{item.category}</p>
+              </ImageCard>
+              <figcaption className="p-3 sm:p-4 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-[#171717] truncate">{item.title}</p>
+                  <p className="text-[11px] sm:text-xs text-[#77716A] truncate">{item.category}</p>
                 </div>
               </figcaption>
             </figure>

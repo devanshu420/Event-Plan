@@ -37,6 +37,7 @@ import {
   verifyOtpRecord,
 } from '../services/otpService.js';
 import {
+  createInAppNotification,
   dispatchEmailNotification,
   dispatchWhatsAppNotification,
   notifyPasswordChanged,
@@ -171,15 +172,16 @@ try {
       targetId: user._id,
     });
 
+    // Security: Do not issue an auth session or cookie until email verification is completed
+    clearAuthCookie(res, req);
     const safeUser = user.toJSON();
-    const token = signAuthToken(safeUser, true);
-    setAuthCookie(res, req, token, true);
 
     return res.status(201).json({
       success: true,
+      requiresEmailVerification: true,
       message: emailDispatch.dispatched
-        ? 'Account created. A verification email has been sent to your inbox.'
-        : 'Account created. Email verification is pending (SMTP delivery could not be confirmed).',
+        ? 'Account created. Please check your inbox and verify your email before signing in.'
+        : 'Account created. Email verification is required before signing in (SMTP delivery could not be confirmed).',
       emailVerificationDispatched: emailDispatch.dispatched,
       user: safeUser,
     });
@@ -278,14 +280,15 @@ export async function registerVendor(req, res, next) {
       details: { vendorType: vendor.vendorType, approvalStatus: vendor.approvalStatus },
     });
 
+    // Security: Do not issue an auth session or cookie until email verification is completed
+    clearAuthCookie(res, req);
     const safeUser = user.toJSON();
-    const token = signAuthToken(safeUser, true);
-    setAuthCookie(res, req, token, true);
 
     return res.status(201).json({
       success: true,
+      requiresEmailVerification: true,
       message:
-        'Vendor application submitted with Pending Admin Approval status. Please verify your email address.',
+        'Vendor application submitted with Pending Admin Approval status. Please verify your email address before signing in.',
       emailVerificationDispatched: emailDispatch.dispatched,
       user: safeUser,
       vendor: vendor.toJSON(),
@@ -327,11 +330,33 @@ export async function login(req, res, next) {
     if (user.isActive === false || user.accountStatus !== 'ACTIVE') {
       return next(new ApiError(403, 'This account is suspended or deactivated.'));
     }
+    if (!user.isEmailVerified) {
+      return next(
+        new ApiError(
+          403,
+          'Please verify your email address before signing in with WhatsApp OTP.',
+          [],
+          'EMAIL_NOT_VERIFIED'
+        )
+      );
+    }
 
     const valid = await user.comparePassword(password);
     if (!valid) {
       recordFailedLogin(lockKey);
       return next(new ApiError(401, 'Invalid email address or password.'));
+    }
+
+    if (!user.isEmailVerified) {
+      clearAuthCookie(res, req);
+      return next(
+        new ApiError(
+          403,
+          'Please verify your email address before signing in. Check your inbox or request a new verification email.',
+          [],
+          'EMAIL_NOT_VERIFIED'
+        )
+      );
     }
 
     clearFailedLogin(lockKey);
@@ -377,6 +402,16 @@ export async function requestLoginOtp(req, res, next) {
     }
     if (user.isActive === false || user.accountStatus !== 'ACTIVE') {
       return next(new ApiError(403, 'This account is suspended or deactivated.'));
+    }
+    if (!user.isEmailVerified) {
+      return next(
+        new ApiError(
+          403,
+          'Please verify your email address before signing in with WhatsApp OTP.',
+          [],
+          'EMAIL_NOT_VERIFIED'
+        )
+      );
     }
 
     const { otp } = await issueOtpRecord({
@@ -440,6 +475,17 @@ export async function verifyLoginOtp(req, res, next) {
     const user = await User.findById(record.userId);
     if (!user || user.isActive === false || user.accountStatus !== 'ACTIVE') {
       return next(new ApiError(403, 'Account is unavailable or suspended.'));
+    }
+    if (!user.isEmailVerified) {
+      clearAuthCookie(res, req);
+      return next(
+        new ApiError(
+          403,
+          'Please verify your email address before signing in.',
+          [],
+          'EMAIL_NOT_VERIFIED'
+        )
+      );
     }
 
     // Mobile number is verified ONLY after successful WhatsApp OTP login
@@ -519,18 +565,27 @@ export async function verifyEmail(req, res, next) {
       }
     }
 
-    record.isUsed = true;
-    record.usedAt = new Date();
-    await record.save();
-
     const user = await User.findById(record.userId);
     if (!user) {
       return next(new ApiError(404, 'Account not found.'));
     }
 
+    if (user.isEmailVerified) {
+      record.isUsed = true;
+      record.usedAt = new Date();
+      await record.save();
+      return next(new ApiError(400, 'This email address is already verified. Please sign in.'));
+    }
+
+    record.isUsed = true;
+    record.usedAt = new Date();
+    await record.save();
+
     user.isEmailVerified = true;
     user.emailVerifiedAt = new Date();
     await user.save();
+
+    clearAuthCookie(res, req);
 
     dispatchEmailNotification({
       userId: user._id,
@@ -540,9 +595,17 @@ export async function verifyEmail(req, res, next) {
       data: { name: user.name },
     }).catch(() => {});
 
+    createInAppNotification({
+      userId: user._id,
+      eventType: 'EMAIL_VERIFIED',
+      subject: 'Welcome to Utsava',
+      message: 'Your email address is verified. You can now plan celebrations, request quotes, and track milestones.',
+      metadata: { link: '/profile' },
+    }).catch(() => {});
+
     return res.status(200).json({
       success: true,
-      message: 'Email address verified successfully.',
+      message: 'Email address verified successfully. You can now sign in.',
       user: user.toJSON(),
     });
   } catch (error) {

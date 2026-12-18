@@ -11,7 +11,9 @@ import User from '../src/models/User.js';
 import Vendor from '../src/models/Vendor.js';
 import Venue from '../src/models/Venue.js';
 import OtpRecord from '../src/models/OtpRecord.js';
+import EmailVerificationToken from '../src/models/EmailVerificationToken.js';
 import Notification from '../src/models/Notification.js';
+import MediaAsset from '../src/models/MediaAsset.js';
 import { sendWhatsAppMessage } from '../src/services/whatsappService.js';
 
 let mongod;
@@ -21,6 +23,12 @@ let originalFetch;
 test.before(async () => {
   process.env.NODE_ENV = 'test';
   process.env.JWT_SECRET = 'test_jwt_secret_for_automated_verification_only_123456';
+  delete process.env.SEED_ADMIN_EMAIL;
+  delete process.env.SEED_ADMIN_PASSWORD;
+  delete process.env.SEED_ADMIN_PHONE;
+  process.env.IMAGEKIT_PUBLIC_KEY = 'public_test_utsava_key';
+  process.env.IMAGEKIT_PRIVATE_KEY = 'private_test_utsava_key';
+  process.env.IMAGEKIT_URL_ENDPOINT = 'https://ik.imagekit.io/utsava_test';
   process.env.WHATSAPP_API_VERSION = 'v21.0';
   process.env.WHATSAPP_PHONE_NUMBER_ID = '123456789012345';
   process.env.WHATSAPP_ACCESS_TOKEN = 'test_wa_access_token';
@@ -118,9 +126,75 @@ test('2. Customer registration, email verification, WhatsApp OTP login, password
   assert.equal(regRes.body.user.role, 'CUSTOMER');
   assert.equal(regRes.body.user.isEmailVerified, false);
   assert.equal(regRes.body.user.isMobileVerified, false);
+  assert.equal(regRes.body.requiresEmailVerification, true);
+
+  // Unverified user MUST NOT have an active session or log in before verifying email
+  await customerAgent.get('/api/auth/me').expect(401);
+  const unverifiedLogin = await customerAgent
+    .post('/api/auth/login')
+    .send({ email: 'ananya@utsava.test', password: 'CustomerPass123' })
+    .expect(403);
+  assert.equal(unverifiedLogin.body.code, 'EMAIL_NOT_VERIFIED');
+
+  // Unauthenticated Get a Quote / Enquiry submission MUST be rejected (401)
+  await request(app)
+    .post('/api/enquiries')
+    .send({
+      city: 'Indore',
+      eventType: 'Wedding',
+      preferredDates: { preferredDate: '2027-02-14' },
+      contactInfo: { fullName: 'Guest', email: 'guest@utsava.test', phone: '+919876500010' },
+    })
+    .expect(401);
+
+  // Verify email using a known OTP on EmailVerificationToken
+  const { generateNumericOtp, hashSecretValue } = await import('../src/services/otpService.js');
+  const emailOtp = generateNumericOtp(6);
+  await EmailVerificationToken.updateMany({ email: 'ananya@utsava.test' }, { $set: { isUsed: true } });
+  await EmailVerificationToken.create({
+    userId: regRes.body.user.id,
+    email: 'ananya@utsava.test',
+    tokenHash: hashSecretValue('known_verify_token_ananya'),
+    otpHash: hashSecretValue(emailOtp),
+    expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    lastSentAt: new Date(Date.now() - 120 * 1000),
+  });
+
+  // Wrong email verification OTP rejected
+  await request(app)
+    .post('/api/auth/verify-email')
+    .send({ email: 'ananya@utsava.test', otp: '000000' })
+    .expect(400);
+
+  // Valid OTP verifies email
+  const verifyEmailRes = await request(app)
+    .post('/api/auth/verify-email')
+    .send({ email: 'ananya@utsava.test', otp: emailOtp })
+    .expect(200);
+  assert.equal(verifyEmailRes.body.user.isEmailVerified, true);
+
+  // Repeated verification attempt is rejected
+  await request(app)
+    .post('/api/auth/verify-email')
+    .send({ email: 'ananya@utsava.test', otp: emailOtp })
+    .expect(400);
+
+  // Verified user can now sign in normally
+  await customerAgent
+    .post('/api/auth/login')
+    .send({ email: 'ananya@utsava.test', password: 'CustomerPass123' })
+    .expect(200);
 
   const meRes = await customerAgent.get('/api/auth/me').expect(200);
   assert.equal(meRes.body.user.email, 'ananya@utsava.test');
+  assert.equal(meRes.body.user.isEmailVerified, true);
+
+  // Test Notifications API: fetch & mark all as read
+  const notifRes1 = await customerAgent.get('/api/notifications/me').expect(200);
+  assert.ok(Array.isArray(notifRes1.body.notifications));
+  await customerAgent.patch('/api/notifications/read-all').expect(200);
+  const notifRes2 = await customerAgent.get('/api/notifications/me').expect(200);
+  assert.equal(notifRes2.body.unreadCount, 0);
 
   // Verify OTP is NOT stored in plaintext in MongoDB
   await customerAgent
@@ -150,7 +224,6 @@ test('2. Customer registration, email verification, WhatsApp OTP login, password
   assert.equal(blockedWa.error, 'WHATSAPP_BUSINESS_NOTIFICATIONS_DISABLED');
 
   // Issue a fresh OTP with known hash for full verification + mobile verification test
-  const { generateNumericOtp, hashSecretValue } = await import('../src/services/otpService.js');
   const knownOtp = generateNumericOtp(6);
   await OtpRecord.updateMany({ phone: '+919876500010', purpose: 'MOBILE_LOGIN' }, { $set: { isUsed: true } });
   await OtpRecord.create({
@@ -259,6 +332,27 @@ test('3. Vendor registration, approval gating, ownership checks, and admin manag
 
   const vendorId = vReg.body.vendor.id;
   assert.equal(vReg.body.vendor.approvalStatus, 'PENDING_APPROVAL');
+  assert.equal(vReg.body.requiresEmailVerification, true);
+
+  // Verify vendor email before vendor portal login
+  const { hashSecretValue: hashFn } = await import('../src/services/otpService.js');
+  await EmailVerificationToken.updateMany({ email: 'suresh@vendor.test' }, { $set: { isUsed: true } });
+  await EmailVerificationToken.create({
+    userId: vReg.body.user.id,
+    email: 'suresh@vendor.test',
+    tokenHash: hashFn('vendor_verify_token_suresh'),
+    otpHash: hashFn('654321'),
+    expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    lastSentAt: new Date(),
+  });
+  await request(app)
+    .post('/api/auth/verify-email')
+    .send({ email: 'suresh@vendor.test', otp: '654321' })
+    .expect(200);
+  await vendorAgent
+    .post('/api/auth/login')
+    .send({ email: 'suresh@vendor.test', password: 'VendorPassword123' })
+    .expect(200);
 
   // Unapproved vendor MUST NOT appear in public vendor listings
   const publicBefore = await request(app).get('/api/vendors?q=Indore+Royal+Tents').expect(200);
@@ -484,4 +578,82 @@ test('5. Meta WhatsApp Webhook verification and HMAC-SHA256 delivery status upda
 
   const updated = await Notification.findById(log._id);
   assert.equal(updated.status, 'DELIVERED');
+});
+
+test('6. ImageKit upload preparation, validation, registration, duplicate avoidance, and profile photo replacement', async () => {
+  const agent = request.agent(app);
+  await agent
+    .post('/api/auth/login')
+    .send({ email: 'ananya@utsava.test', password: 'ResetCustomerPass789' })
+    .expect(200);
+
+  // Reject unsupported file type
+  await agent
+    .post('/api/media/prepare')
+    .send({ fileName: 'malware.exe', mimeType: 'application/x-msdownload', sizeBytes: 1024, folder: 'profile' })
+    .expect(400);
+
+  // Reject oversized file
+  await agent
+    .post('/api/media/prepare')
+    .send({ fileName: 'huge.jpg', mimeType: 'image/jpeg', sizeBytes: 15 * 1024 * 1024, folder: 'profile' })
+    .expect(400);
+
+  // Prepare upload returns signed ImageKit auth parameters
+  const prepRes = await agent
+    .post('/api/media/prepare')
+    .send({
+      fileName: 'portrait.webp',
+      mimeType: 'image/webp',
+      sizeBytes: 250000,
+      folder: 'profile',
+      checksum: 'abc123checksum',
+    })
+    .expect(200);
+  assert.equal(prepRes.body.duplicate, false);
+  assert.ok(prepRes.body.auth.signature);
+  assert.ok(prepRes.body.auth.token);
+  assert.equal(prepRes.body.auth.publicKey, 'public_test_utsava_key');
+
+  // Register uploaded ImageKit asset
+  const regAsset = await agent
+    .post('/api/media/register')
+    .send({
+      url: 'https://ik.imagekit.io/utsava_test/utsava/profiles/portrait.webp',
+      fileId: 'ik_file_001',
+      filePath: '/utsava/profiles/portrait.webp',
+      mimeType: 'image/webp',
+      sizeBytes: 250000,
+      checksum: 'abc123checksum',
+      folder: 'profile',
+    })
+    .expect(201);
+  assert.equal(regAsset.body.fileId, 'ik_file_001');
+
+  // Duplicate checksum returns existing asset without re-uploading
+  const dupRes = await agent
+    .post('/api/media/prepare')
+    .send({
+      fileName: 'portrait-copy.webp',
+      mimeType: 'image/webp',
+      sizeBytes: 250000,
+      folder: 'profile',
+      checksum: 'abc123checksum',
+    })
+    .expect(200);
+  assert.equal(dupRes.body.duplicate, true);
+  assert.equal(dupRes.body.fileId, 'ik_file_001');
+
+  // Update user profile photo URL and fileId
+  const imgRes = await agent
+    .patch('/api/users/profile-image')
+    .send({
+      profileImage: 'https://ik.imagekit.io/utsava_test/utsava/profiles/portrait.webp',
+      profileImageFileId: 'ik_file_001',
+    })
+    .expect(200);
+  assert.equal(imgRes.body.user.profileImageFileId, 'ik_file_001');
+
+  const storedAsset = await MediaAsset.findOne({ imagekitFileId: 'ik_file_001' });
+  assert.ok(storedAsset);
 });

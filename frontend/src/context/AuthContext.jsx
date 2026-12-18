@@ -29,6 +29,12 @@ export function AuthProvider({ children }) {
   const fetchCurrentUser = useCallback(async () => {
     try {
       const data = await authService.getMe();
+      if (data.user && data.user.isEmailVerified === false) {
+        setUser(null);
+        setVendorProfile(null);
+        setCustomerProfile(null);
+        return null;
+      }
       setUser(data.user || null);
       setVendorProfile(data.vendorProfile || null);
       setCustomerProfile(data.customerProfile || null);
@@ -69,26 +75,23 @@ export function AuthProvider({ children }) {
     [migrateGuestSaves, fetchCurrentUser]
   );
 
-  const register = useCallback(
-    async (payload) => {
-      const data = await authService.registerCustomer(payload);
-      setUser(data.user);
-      await migrateGuestSaves();
-      await fetchCurrentUser();
-      return data;
-    },
-    [migrateGuestSaves, fetchCurrentUser]
-  );
+  const register = useCallback(async (payload) => {
+    // Registration requires email verification before an authenticated session is created
+    const data = await authService.registerCustomer(payload);
+    setUser(null);
+    setVendorProfile(null);
+    setCustomerProfile(null);
+    return data;
+  }, []);
 
-  const registerVendor = useCallback(
-    async (payload) => {
-      const data = await authService.registerVendor(payload);
-      setUser(data.user);
-      setVendorProfile(data.vendor || null);
-      return data;
-    },
-    []
-  );
+  const registerVendor = useCallback(async (payload) => {
+    // Vendor registration requires email verification before signing in
+    const data = await authService.registerVendor(payload);
+    setUser(null);
+    setVendorProfile(null);
+    setCustomerProfile(null);
+    return data;
+  }, []);
 
   const claimInitialAdmin = useCallback(async (payload) => {
     const data = await authService.claimInitialAdmin(payload);
@@ -113,8 +116,8 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
-  const updateProfileImage = useCallback(async (profileImage) => {
-    const data = await authService.updateProfileImage(profileImage);
+  const updateProfileImage = useCallback(async (profileImage, profileImageFileId = '') => {
+    const data = await authService.updateProfileImage(profileImage, profileImageFileId);
     setUser(data.user);
     return data;
   }, []);

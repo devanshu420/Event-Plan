@@ -122,10 +122,21 @@ const vendorSchema = new mongoose.Schema(
         {
           type: { type: String, enum: ['IMAGE', 'VIDEO'], default: 'IMAGE' },
           url: { type: String, required: true, trim: true },
+          fileId: { type: String, default: '', trim: true },
           title: { type: String, default: '', trim: true },
         },
       ],
       default: [],
+    },
+    profileImage: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    profileImageFileId: {
+      type: String,
+      default: '',
+      trim: true,
     },
     documents: {
       type: [

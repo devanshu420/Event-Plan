@@ -77,6 +77,10 @@ const vendorServiceSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    imageFileIds: {
+      type: [String],
+      default: [],
+    },
     isActive: {
       type: Boolean,
       default: true,

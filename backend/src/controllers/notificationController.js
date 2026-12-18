@@ -3,16 +3,43 @@ import ApiError from '../utils/ApiError.js';
 import { getWhatsAppConfig } from '../config/whatsapp.js';
 import { verifyWhatsAppWebhookSignature } from '../services/whatsappService.js';
 
+function resolveNotificationLink(n, role = 'CUSTOMER') {
+  if (n?.metadata?.link) return n.metadata.link;
+  const type = String(n?.eventType || '').toUpperCase();
+  const upperRole = String(role || '').toUpperCase();
+  if (type.includes('VENDOR')) return '/vendor/dashboard';
+  if (type === 'NEW_ENQUIRY') {
+    return upperRole === 'EVENT_MANAGER' ? '/event-manager/dashboard' : '/admin/dashboard';
+  }
+  if (type.includes('QUOTATION') || type.includes('EVENT') || type.includes('PAYMENT') || type.includes('ENQUIRY')) {
+    return upperRole === 'ADMIN' ? '/admin/dashboard' : '/my-events';
+  }
+  if (type.includes('PASSWORD') || type.includes('EMAIL_VERIFIED')) {
+    return '/profile';
+  }
+  return '/my-events';
+}
+
 export async function getMyNotifications(req, res, next) {
   try {
-    const notifications = await Notification.find({
+    const filter = {
       userId: req.user.id,
       channel: { $in: ['IN_APP', 'EMAIL'] },
-    })
-      .sort({ createdAt: -1 })
-      .limit(50);
+    };
 
-    const unreadCount = notifications.filter((n) => !n.readAt).length;
+    const [docs, unreadCount] = await Promise.all([
+      Notification.find(filter).sort({ createdAt: -1 }).limit(50),
+      Notification.countDocuments({ ...filter, readAt: null }),
+    ]);
+
+    const notifications = docs.map((d) => {
+      const json = d.toJSON();
+      return {
+        ...json,
+        link: resolveNotificationLink(json, req.user.role),
+      };
+    });
+
     return res.status(200).json({ success: true, notifications, unreadCount });
   } catch (error) {
     return next(error);
@@ -26,12 +53,44 @@ export async function markNotificationRead(req, res, next) {
       userId: req.user.id,
     });
     if (!notification) return next(new ApiError(404, 'Notification not found.'));
-    notification.readAt = new Date();
+    if (!notification.readAt) {
+      notification.readAt = new Date();
+    }
     if (notification.channel === 'IN_APP') {
       notification.status = 'READ';
     }
     await notification.save();
     return res.status(200).json({ success: true, notification });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function markAllNotificationsRead(req, res, next) {
+  try {
+    const now = new Date();
+    await Notification.updateMany(
+      {
+        userId: req.user.id,
+        channel: { $in: ['IN_APP', 'EMAIL'] },
+        readAt: null,
+      },
+      { $set: { readAt: now } }
+    );
+    await Notification.updateMany(
+      {
+        userId: req.user.id,
+        channel: 'IN_APP',
+        status: { $ne: 'READ' },
+      },
+      { $set: { status: 'READ' } }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: 'All notifications marked as read.',
+      unreadCount: 0,
+    });
   } catch (error) {
     return next(error);
   }

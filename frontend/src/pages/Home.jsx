@@ -50,24 +50,24 @@ export default function Home() {
       <InspirationCollections />
 
       {/* Packages & Custom Builder Spotlight */}
-      <section className="reveal-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-[#FFFFFF] border border-[#E9E2D8] rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+      <section className="reveal-section max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div className="bg-[#FFFFFF] border border-[#EAE2D5] rounded-2xl p-5 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-8">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#C4A477]">
+            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-[#C9A66B]">
               Transparent Starting Points
             </p>
             <h2 className="mt-2 font-serif text-2xl sm:text-4xl font-medium text-[#171717]">
               Ready-Made Wedding Packages &amp; Custom Builder
             </h2>
-            <p className="mt-3 text-sm text-[#77716A] leading-relaxed">
+            <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm text-[#77716A] leading-relaxed">
               Explore Essential, Classic, Premium, Luxury, and Micro/Village packages — or configure venue, tent, stage, food, waiters, and transport interactively with live server-validated estimates.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <Button to="/packages" variant="primary" size="lg">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3 shrink-0">
+            <Button to="/packages" variant="primary" size="lg" className="w-full sm:w-auto">
               Explore Packages
             </Button>
-            <Button to="/packages/custom-builder" variant="secondary" size="lg">
+            <Button to="/packages/custom-builder" variant="secondary" size="lg" className="w-full sm:w-auto">
               Open Custom Builder
             </Button>
           </div>
@@ -77,14 +77,14 @@ export default function Home() {
       <HowItWorks />
 
       {/* Why Choose Us */}
-      <section className="reveal-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8">
-          <p className="text-xs font-medium text-[#77716A]">Why Choose Utsava</p>
-          <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-[#171717]">
+      <section className="reveal-section max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div className="mb-6 sm:mb-8">
+          <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-[#C9A66B]">Why Choose Utsava</p>
+          <h2 className="mt-1.5 font-serif text-2xl sm:text-3xl font-medium text-[#171717]">
             Verified Coordination Without Hidden Surprises
           </h2>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {[
             {
               icon: ShieldCheck,
@@ -109,9 +109,9 @@ export default function Home() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl p-5">
-                <Icon className="w-5 h-5 text-[#C4A477]" aria-hidden="true" />
-                <h3 className="mt-3 font-serif text-lg text-[#171717]">{item.title}</h3>
+              <div key={item.title} className="bg-[#FFFFFF] border border-[#EAE2D5] rounded-xl p-4 sm:p-5">
+                <Icon className="w-5 h-5 text-[#C9A66B]" aria-hidden="true" />
+                <h3 className="mt-2.5 sm:mt-3 font-serif text-base sm:text-lg text-[#171717]">{item.title}</h3>
                 <p className="mt-1.5 text-xs text-[#77716A] leading-relaxed">{item.desc}</p>
               </div>
             );
@@ -120,41 +120,41 @@ export default function Home() {
       </section>
 
       {/* Become a Vendor & Get a Quote Dual CTA */}
-      <section className="reveal-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#171717] text-[#FFFFFF] rounded-2xl p-7 sm:p-9 flex flex-col justify-between gap-5">
+      <section className="reveal-section max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div className="bg-[#171717] text-[#FFFFFF] rounded-2xl p-6 sm:p-9 flex flex-col justify-between gap-5">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#C4A477]">
+              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-[#C9A66B]">
                 For Event Professionals
               </p>
               <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-medium">
                 Become a Vendor Partner
               </h2>
-              <p className="mt-2.5 text-sm text-[#FFFFFF]/75">
+              <p className="mt-2 text-xs sm:text-sm text-[#FFFFFF]/75 leading-relaxed">
                 Venues, caterers, tent houses, waiters, decorators, photographers, makeup artists, and fleet operators — apply for curated onboarding.
               </p>
             </div>
             <div>
-              <Button to="/become-a-vendor" variant="light">
+              <Button to="/become-a-vendor" variant="light" className="w-full sm:w-auto">
                 Apply as a Vendor
               </Button>
             </div>
           </div>
 
-          <div className="bg-[#FFFFFF] border border-[#E9E2D8] rounded-2xl p-7 sm:p-9 flex flex-col justify-between gap-5">
+          <div className="bg-[#FFFFFF] border border-[#EAE2D5] rounded-2xl p-6 sm:p-9 flex flex-col justify-between gap-5">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#77716A]">
+              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-[#77716A]">
                 Start Your Celebration
               </p>
               <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-medium text-[#171717]">
                 Ready for a Custom Quotation?
               </h2>
-              <p className="mt-2.5 text-sm text-[#77716A]">
+              <p className="mt-2 text-xs sm:text-sm text-[#77716A] leading-relaxed">
                 Share your preferred dates, city, guest count, and required services. Our planning team coordinates real vendor availability and responds with an itemized quote.
               </p>
             </div>
             <div>
-              <Button to="/plan" variant="primary">
+              <Button to="/plan" variant="primary" className="w-full sm:w-auto">
                 Get a Quote
               </Button>
             </div>

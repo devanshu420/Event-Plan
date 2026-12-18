@@ -21,11 +21,15 @@ export default function Login() {
   const { showToast } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from?.pathname || '/';
+  const fromLoc = location.state?.from;
+  const redirectTo = fromLoc
+    ? `${fromLoc.pathname || '/'}${fromLoc.search || ''}${fromLoc.hash || ''}`
+    : '/';
 
   const [mode, setMode] = useState('email'); // 'email' | 'whatsapp'
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [needsVerificationEmail, setNeedsVerificationEmail] = useState('');
 
   // WhatsApp OTP state
   const [phone, setPhone] = useState('+91');
@@ -57,11 +61,15 @@ export default function Login() {
 
   const onEmailSubmit = async (values) => {
     setErrorMsg('');
+    setNeedsVerificationEmail('');
     try {
       const res = await login(values);
       showToast('Signed in successfully');
       routeAfterLogin(res.user);
     } catch (err) {
+      if (err?.data?.code === 'EMAIL_NOT_VERIFIED' || err?.status === 403) {
+        setNeedsVerificationEmail(values.email);
+      }
       setErrorMsg(err.message || 'Sign-in failed. Check your credentials.');
     }
   };
@@ -145,9 +153,17 @@ export default function Login() {
       {errorMsg && (
         <div
           role="alert"
-          className="mb-4 p-3 rounded-lg bg-[#8A2C2C]/10 border border-[#8A2C2C]/30 text-xs text-[#8A2C2C]"
+          className="mb-4 p-3 rounded-lg bg-[#8A2C2C]/10 border border-[#8A2C2C]/30 text-xs text-[#8A2C2C] space-y-2"
         >
-          {errorMsg}
+          <p>{errorMsg}</p>
+          {needsVerificationEmail && (
+            <Link
+              to={`/verify-email?email=${encodeURIComponent(needsVerificationEmail)}`}
+              className="inline-block font-semibold text-[#171717] underline underline-offset-4"
+            >
+              Verify email or resend verification link →
+            </Link>
+          )}
         </div>
       )}
 

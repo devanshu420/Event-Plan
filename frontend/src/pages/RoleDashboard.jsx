@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ShieldAlert, CheckCircle2, XCircle, Ban, RefreshCw, Plus } from 'lucide-react';
+import { ShieldAlert, CheckCircle2, XCircle, Ban, RefreshCw, Plus, Trash2 } from 'lucide-react';
 import { eventService } from '../services/eventService';
+import { mediaService } from '../services/mediaService';
 import { useApp } from '../context/AppContext';
+import { getOptimizedImageUrl } from '../utils/imagekit';
 import Button from '../components/common/Button';
+import ImageUploader from '../components/common/ImageUploader';
 
 export default function RoleDashboard({ mode }) {
   const { showToast } = useApp();
@@ -585,6 +588,8 @@ function VendorWorkspace({ showToast }) {
     unitPrice: 15000,
     unitLabel: 'per event',
     description: '',
+    images: [],
+    imageFileIds: [],
   });
   const [availForm, setAvailForm] = useState({ date: '', status: 'BLOCKED', notes: '' });
   const [profileEdit, setProfileEdit] = useState({
@@ -690,43 +695,147 @@ function VendorWorkspace({ showToast }) {
       </div>
 
       {tab === 'overview' && (
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            await eventService.updateMyVendorProfile({
-              ...profileEdit,
-              pricing: { startingPrice: profileEdit.startingPrice ? Number(profileEdit.startingPrice) : null },
-            });
-            showToast('Vendor profile updated');
-            load();
-          }}
-          className="bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl p-6 space-y-4 text-xs"
-        >
-          <h2 className="font-serif text-xl text-[#171717]">Business Profile &amp; Service Areas</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block font-medium mb-1">Business Name</label>
-              <input type="text" value={profileEdit.businessName} onChange={(e) => setProfileEdit((p) => ({ ...p, businessName: e.target.value }))} className="w-full h-10 px-3 rounded-md border border-[#E9E2D8]" />
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-4 bg-[#FFFFFF] border border-[#EAE2D5] rounded-xl p-6 space-y-4">
+              <h2 className="font-serif text-xl text-[#171717]">Vendor Profile Image</h2>
+              <p className="text-xs text-[#77716A]">
+                Brand portrait or storefront image displayed in vendor discovery.
+              </p>
+              <ImageUploader
+                value={profile.profileImage || ''}
+                fileId={profile.profileImageFileId || ''}
+                folder="vendors"
+                category={profile.vendorType}
+                vendorId={profile.id || profile._id}
+                isPublic
+                label=""
+                previewVariant="avatar"
+                onUploaded={async (res) => {
+                  await eventService.updateMyVendorProfile({
+                    profileImage: res.url,
+                    profileImageFileId: res.fileId || '',
+                  });
+                  showToast('Vendor profile image updated');
+                  load();
+                }}
+                onRemove={
+                  profile.profileImage
+                    ? async () => {
+                        if (profile.profileImageFileId) {
+                          mediaService.deleteMedia(profile.profileImageFileId).catch(() => {});
+                        }
+                        await eventService.updateMyVendorProfile({
+                          profileImage: '',
+                          profileImageFileId: '',
+                        });
+                        showToast('Vendor image removed');
+                        load();
+                      }
+                    : undefined
+                }
+              />
             </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await eventService.updateMyVendorProfile({
+                  ...profileEdit,
+                  pricing: { startingPrice: profileEdit.startingPrice ? Number(profileEdit.startingPrice) : null },
+                });
+                showToast('Vendor profile updated');
+                load();
+              }}
+              className="lg:col-span-8 bg-[#FFFFFF] border border-[#EAE2D5] rounded-xl p-6 space-y-4 text-xs"
+            >
+              <h2 className="font-serif text-xl text-[#171717]">Business Profile &amp; Service Areas</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-medium mb-1">Business Name</label>
+                  <input type="text" value={profileEdit.businessName} onChange={(e) => setProfileEdit((p) => ({ ...p, businessName: e.target.value }))} className="w-full h-10 px-3 rounded-md border border-[#EAE2D5]" />
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Base City</label>
+                  <input type="text" value={profileEdit.city} onChange={(e) => setProfileEdit((p) => ({ ...p, city: e.target.value }))} className="w-full h-10 px-3 rounded-md border border-[#EAE2D5]" />
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Service Areas (comma separated)</label>
+                  <input type="text" value={profileEdit.serviceAreas} onChange={(e) => setProfileEdit((p) => ({ ...p, serviceAreas: e.target.value }))} className="w-full h-10 px-3 rounded-md border border-[#EAE2D5]" />
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Indicative Starting Price (₹)</label>
+                  <input type="number" value={profileEdit.startingPrice} onChange={(e) => setProfileEdit((p) => ({ ...p, startingPrice: e.target.value }))} className="w-full h-10 px-3 rounded-md border border-[#EAE2D5]" />
+                </div>
+              </div>
+              <div>
+                <label className="block font-medium mb-1">Description</label>
+                <textarea rows={3} value={profileEdit.description} onChange={(e) => setProfileEdit((p) => ({ ...p, description: e.target.value }))} className="w-full p-3 rounded-md border border-[#EAE2D5]" />
+              </div>
+              <Button type="submit" variant="primary">Save Business Profile</Button>
+            </form>
+          </div>
+
+          {/* Vendor Portfolio Gallery (ImageKit) */}
+          <div className="bg-[#FFFFFF] border border-[#EAE2D5] rounded-xl p-6 space-y-4">
             <div>
-              <label className="block font-medium mb-1">Base City</label>
-              <input type="text" value={profileEdit.city} onChange={(e) => setProfileEdit((p) => ({ ...p, city: e.target.value }))} className="w-full h-10 px-3 rounded-md border border-[#E9E2D8]" />
+              <h2 className="font-serif text-xl text-[#171717]">Portfolio Gallery</h2>
+              <p className="text-xs text-[#77716A] mt-0.5">
+                Upload high-resolution photos of your setups and events via ImageKit.
+              </p>
             </div>
-            <div>
-              <label className="block font-medium mb-1">Service Areas (comma separated)</label>
-              <input type="text" value={profileEdit.serviceAreas} onChange={(e) => setProfileEdit((p) => ({ ...p, serviceAreas: e.target.value }))} className="w-full h-10 px-3 rounded-md border border-[#E9E2D8]" />
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {(profile.portfolio || []).map((item, idx) => (
+                <div key={`${item.url}-${idx}`} className="relative aspect-[4/3] rounded-xl overflow-hidden border border-[#EAE2D5] bg-[#EAE2D5]/40">
+                  <img
+                    src={getOptimizedImageUrl(item.url, { width: 480 })}
+                    alt={item.title || `Portfolio ${idx + 1}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Remove portfolio photo"
+                    onClick={async () => {
+                      if (item.fileId) {
+                        mediaService.deleteMedia(item.fileId).catch(() => {});
+                      }
+                      const nextPortfolio = (profile.portfolio || []).filter((_, i) => i !== idx);
+                      await eventService.updateMyVendorProfile({ portfolio: nextPortfolio });
+                      showToast('Portfolio image removed');
+                      load();
+                    }}
+                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-[#FFFFFF]/90 text-[#8A2C2C] flex items-center justify-center shadow-xs cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
             </div>
-            <div>
-              <label className="block font-medium mb-1">Indicative Starting Price (₹)</label>
-              <input type="number" value={profileEdit.startingPrice} onChange={(e) => setProfileEdit((p) => ({ ...p, startingPrice: e.target.value }))} className="w-full h-10 px-3 rounded-md border border-[#E9E2D8]" />
+
+            <div className="max-w-sm">
+              <ImageUploader
+                folder="portfolio"
+                category={profile.vendorType}
+                vendorId={profile.id || profile._id}
+                isPublic
+                label="Add Portfolio Photo"
+                hint="JPG, PNG, or WebP up to 10MB"
+                compact
+                onUploaded={async (res) => {
+                  const nextPortfolio = [
+                    ...(profile.portfolio || []),
+                    { type: 'IMAGE', url: res.url, fileId: res.fileId || '', title: profile.businessName },
+                  ];
+                  await eventService.updateMyVendorProfile({ portfolio: nextPortfolio });
+                  showToast('Portfolio image added');
+                  load();
+                }}
+              />
             </div>
           </div>
-          <div>
-            <label className="block font-medium mb-1">Description</label>
-            <textarea rows={3} value={profileEdit.description} onChange={(e) => setProfileEdit((p) => ({ ...p, description: e.target.value }))} className="w-full p-3 rounded-md border border-[#E9E2D8]" />
-          </div>
-          <Button type="submit" variant="primary">Save Business Profile</Button>
-        </form>
+        </div>
       )}
 
       {tab === 'services' && (
@@ -739,7 +848,7 @@ function VendorWorkspace({ showToast }) {
                 category: serviceForm.category || profile.vendorType,
               });
               showToast('Service added');
-              setServiceForm({ title: '', category: '', pricingModel: 'FIXED', unitPrice: 15000, unitLabel: 'per event', description: '' });
+              setServiceForm({ title: '', category: '', pricingModel: 'FIXED', unitPrice: 15000, unitLabel: 'per event', description: '', images: [], imageFileIds: [] });
               load();
             }}
             className="lg:col-span-5 bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl p-5 space-y-3 text-xs"
@@ -756,6 +865,24 @@ function VendorWorkspace({ showToast }) {
             </div>
             <input type="text" placeholder="Unit label (e.g., per plate, per shift)" value={serviceForm.unitLabel} onChange={(e) => setServiceForm((p) => ({ ...p, unitLabel: e.target.value }))} className="w-full h-10 px-3 rounded-md border border-[#E9E2D8]" />
             <textarea rows={2} placeholder="Inclusions & details" value={serviceForm.description} onChange={(e) => setServiceForm((p) => ({ ...p, description: e.target.value }))} className="w-full p-3 rounded-md border border-[#E9E2D8]" />
+            <ImageUploader
+              value={serviceForm.images?.[0] || ''}
+              fileId={serviceForm.imageFileIds?.[0] || ''}
+              folder="services"
+              category={profile.vendorType}
+              vendorId={profile.id || profile._id}
+              isPublic
+              label="Service Photo (Optional)"
+              compact
+              onUploaded={(res) => {
+                setServiceForm((p) => ({
+                  ...p,
+                  images: [res.url],
+                  imageFileIds: res.fileId ? [res.fileId] : [],
+                }));
+              }}
+              onRemove={() => setServiceForm((p) => ({ ...p, images: [], imageFileIds: [] }))}
+            />
             <Button type="submit" variant="primary" className="w-full">Add Service</Button>
           </form>
 

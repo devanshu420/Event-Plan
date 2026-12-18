@@ -18,6 +18,7 @@ import quotationRoutes from './routes/quotationRoutes.js';
 import savedRoutes from './routes/savedRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import mediaRoutes from './routes/mediaRoutes.js';
 import { listVendorCategories } from './controllers/vendorController.js';
 import { updateEventFunction } from './controllers/eventController.js';
 import { protect } from './middleware/authMiddleware.js';
@@ -57,6 +58,7 @@ export function createApiApp() {
     })
   );
 
+  app.use('/api/media/upload', express.json({ limit: '10mb' }));
   app.use(
     express.json({
       limit: '2mb',
@@ -96,6 +98,7 @@ export function createApiApp() {
   app.use('/api/saved', savedRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/media', mediaRoutes);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

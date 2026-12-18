@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { EVENT_STORIES, TRENDING_EVENTS } from '../data/events';
+import { EVENT_STORIES, INSPIRATION_COLLECTIONS, TRENDING_EVENTS } from '../data/events';
 import { SERVICE_CATEGORIES } from '../data/services';
 import { DEMO_VENDORS } from '../data/vendors';
 import { catalogService } from '../services/catalogService';
@@ -14,6 +14,7 @@ const TABS = [
   { id: 'all', label: 'All Discovery' },
   { id: 'events', label: 'Event Ideas' },
   { id: 'services', label: 'Services' },
+  { id: 'collections', label: 'Collections' },
   { id: 'vendors', label: 'Orai Showcase' },
 ];
 
@@ -74,6 +75,17 @@ export default function Explore() {
           srv.name.toLowerCase().includes(q) ||
           srv.fullTitle.toLowerCase().includes(q) ||
           srv.shortDesc.toLowerCase().includes(q)
+      ),
+    [q]
+  );
+
+  const filteredCollections = useMemo(
+    () =>
+      INSPIRATION_COLLECTIONS.filter(
+        (col) =>
+          !q ||
+          col.title.toLowerCase().includes(q) ||
+          col.subtitle.toLowerCase().includes(q)
       ),
     [q]
   );
@@ -182,7 +194,7 @@ export default function Explore() {
           {filteredEvents.length === 0 ? (
             <p className="text-sm text-[#77716A] py-8">No inspiration cards match "{query}".</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               {filteredEvents.map((ev) => (
                 <EventCard key={ev.id} event={ev} />
               ))}
@@ -204,7 +216,7 @@ export default function Explore() {
           {filteredServices.length === 0 ? (
             <p className="text-sm text-[#77716A] py-8">No services match "{query}".</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
               {filteredServices.map((srv) => (
                 <CategoryCard
                   key={srv.slug}
@@ -212,6 +224,35 @@ export default function Explore() {
                   subtitle={srv.shortDesc}
                   image={srv.image}
                   to={`/services/${srv.slug}`}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {(activeTab === 'all' || activeTab === 'collections') && (
+        <section className="mb-14 pt-10 border-t border-[#EAE2D5]">
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="font-serif text-2xl font-medium text-[#171717]">
+              Event Inspiration Collections
+            </h2>
+            <span className="text-xs text-[#77716A] tabular-nums">
+              {filteredCollections.length} collections
+            </span>
+          </div>
+          {filteredCollections.length === 0 ? (
+            <p className="text-sm text-[#77716A] py-8">No collections match "{query}".</p>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+              {filteredCollections.map((col) => (
+                <CategoryCard
+                  key={col.id}
+                  title={col.title}
+                  subtitle={col.subtitle}
+                  meta={col.itemCount}
+                  image={col.image}
+                  to={`/events/${col.categorySlug}`}
                 />
               ))}
             </div>

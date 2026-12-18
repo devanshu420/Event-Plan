@@ -113,6 +113,10 @@ const venueSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    imageFileIds: {
+      type: [String],
+      default: [],
+    },
     isDemo: {
       type: Boolean,
       default: false,

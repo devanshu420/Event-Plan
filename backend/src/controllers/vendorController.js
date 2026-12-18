@@ -202,6 +202,8 @@ export async function updateMyVendorProfile(req, res, next) {
       categorySpecificDetails,
       pricing,
       portfolio,
+      profileImage,
+      profileImageFileId,
     } = req.body || {};
 
     // Mass-assignment protection: NEVER allow vendor to change approvalStatus, operationalStatus, or isVerified
@@ -258,6 +260,10 @@ export async function updateMyVendorProfile(req, res, next) {
         isPriceVerified: vendor.pricing?.isPriceVerified || false,
       };
     }
+    if (profileImage !== undefined && isSafeMediaUrl(profileImage)) {
+      vendor.profileImage = String(profileImage || '').trim();
+      vendor.profileImageFileId = profileImage ? String(profileImageFileId || '').trim() : '';
+    }
     if (Array.isArray(portfolio)) {
       vendor.portfolio = portfolio
         .filter((p) => p && isSafeMediaUrl(p.url))
@@ -265,6 +271,7 @@ export async function updateMyVendorProfile(req, res, next) {
         .map((p) => ({
           type: p.type === 'VIDEO' ? 'VIDEO' : 'IMAGE',
           url: String(p.url).trim(),
+          fileId: String(p.fileId || '').trim(),
           title: String(p.title || '').trim().slice(0, 120),
         }));
     }
@@ -303,6 +310,7 @@ export async function createVendorService(req, res, next) {
       inclusions = [],
       exclusions = [],
       images = [],
+      imageFileIds = [],
     } = req.body || {};
 
     if (!title || String(title).trim().length < 2) {
@@ -323,6 +331,7 @@ export async function createVendorService(req, res, next) {
       inclusions: Array.isArray(inclusions) ? inclusions.filter(Boolean) : [],
       exclusions: Array.isArray(exclusions) ? exclusions.filter(Boolean) : [],
       images: Array.isArray(images) ? images.filter(isSafeMediaUrl) : [],
+      imageFileIds: Array.isArray(imageFileIds) ? imageFileIds.map(String).filter(Boolean) : [],
     });
 
     return res.status(201).json({
@@ -357,6 +366,7 @@ export async function updateVendorService(req, res, next) {
       'inclusions',
       'exclusions',
       'images',
+      'imageFileIds',
       'isActive',
     ];
     for (const field of allowedFields) {

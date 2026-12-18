@@ -5,6 +5,7 @@ import { DEMO_VENDORS } from '../data/vendors';
 import SectionHeading from '../components/common/SectionHeading';
 import VendorCard from '../components/common/VendorCard';
 import Button from '../components/common/Button';
+import { getOptimizedImageUrl } from '../utils/imagekit';
 
 export default function ServiceDetails() {
   const { serviceSlug } = useParams();
@@ -86,7 +87,7 @@ export default function ServiceDetails() {
         <div className="lg:col-span-6">
           <div className="h-full min-h-[300px] rounded-2xl overflow-hidden border border-[#E9E2D8] bg-[#E9E2D8]">
             <img
-              src={service.image}
+              src={getOptimizedImageUrl(service.image, { width: 960 })}
               alt={service.fullTitle}
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"

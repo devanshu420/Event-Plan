@@ -272,6 +272,16 @@ export async function updateEnquiryStatus(req, res, next) {
 
     await enquiry.save();
 
+    if (status && enquiry.customerId) {
+      createInAppNotification({
+        userId: enquiry.customerId,
+        eventType: 'ENQUIRY_STATUS_CHANGED',
+        subject: `Enquiry ${enquiry.referenceNumber} Updated`,
+        message: `Your ${enquiry.eventType} enquiry status is now ${status.replace(/_/g, ' ')}.`,
+        metadata: { link: '/my-events', enquiryId: String(enquiry._id) },
+      }).catch(() => {});
+    }
+
     if (enquiry.contactInfo?.email && status) {
       dispatchEmailNotification({
         userId: enquiry.customerId || null,

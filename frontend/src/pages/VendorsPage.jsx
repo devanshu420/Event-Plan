@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, MapPin, ShieldCheck, Users } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
+import { getOptimizedImageUrl } from '../utils/imagekit';
 import Button from '../components/common/Button';
 
 export default function VendorsPage() {
@@ -130,10 +131,10 @@ export default function VendorsPage() {
                 to={`/vendor/${v.slug}`}
                 className="group bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl overflow-hidden hover:border-[#C4A477] transition-colors flex flex-col"
               >
-                <div className="relative aspect-[16/10] bg-[#F7F3EC]">
-                  {v.portfolio?.[0]?.url && (
+                <div className="relative aspect-[16/10] bg-[#EAE2D5]">
+                  {(v.profileImage || v.portfolio?.[0]?.url) && (
                     <img
-                      src={v.portfolio[0].url}
+                      src={getOptimizedImageUrl(v.profileImage || v.portfolio[0].url, { width: 640 })}
                       alt={v.businessName}
                       className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                       loading="lazy"

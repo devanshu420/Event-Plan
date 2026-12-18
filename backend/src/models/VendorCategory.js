@@ -26,6 +26,8 @@ const vendorCategorySchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     group: { type: String, default: 'General', trim: true },
     description: { type: String, default: '', trim: true },
+    image: { type: String, default: '', trim: true },
+    imageFileId: { type: String, default: '', trim: true },
     isActive: { type: Boolean, default: true },
     displayOrder: { type: Number, default: 0 },
   },

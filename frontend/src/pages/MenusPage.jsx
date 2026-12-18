@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Utensils, ShieldAlert } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
+import { getOptimizedImageUrl } from '../utils/imagekit';
 import Button from '../components/common/Button';
 
 export default function MenusPage() {
@@ -102,8 +103,8 @@ export default function MenusPage() {
           {menus.map((menu) => (
             <article key={menu.id || menu._id} className="bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl overflow-hidden">
               {menu.images?.[0] && (
-                <div className="aspect-[16/8] bg-[#F7F3EC] relative">
-                  <img src={menu.images[0]} alt={menu.name} className="w-full h-full object-cover" />
+                <div className="aspect-[16/8] bg-[#EAE2D5] relative">
+                  <img src={getOptimizedImageUrl(menu.images[0], { width: 720 })} alt={menu.name} loading="lazy" className="w-full h-full object-cover" />
                   {menu.isDemo && (
                     <span className="absolute top-3 right-3 px-2 py-0.5 rounded bg-[#FFFFFF]/90 text-[10px] font-semibold">
                       Demo Menu

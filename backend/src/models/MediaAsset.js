@@ -41,6 +41,35 @@ const mediaAssetSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    imagekitFileId: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    imagekitFilePath: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    checksum: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    mimeType: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    sizeBytes: {
+      type: Number,
+      default: 0,
+    },
+    thumbnailUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     isPublic: {
       type: Boolean,
       default: true,

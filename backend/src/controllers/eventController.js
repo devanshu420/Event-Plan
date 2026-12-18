@@ -16,6 +16,7 @@ import {
   dispatchEmailNotification,
 } from '../services/notificationService.js';
 import { recordAuditLog } from '../services/auditService.js';
+import { isSafeMediaUrl } from '../utils/sanitize.js';
 
 function computeEventFinance(payments = [], expenses = []) {
   const customerPaid = payments
@@ -190,13 +191,37 @@ export async function updateEvent(req, res, next) {
       return next(new ApiError(403, 'Not authorized to update this event.'));
     }
 
-    const { checklist, notes, assignedManagerId, bookingStatus, assignedVendors } = req.body || {};
+    const {
+      checklist,
+      notes,
+      coverImage,
+      coverImageFileId,
+      gallery,
+      assignedManagerId,
+      bookingStatus,
+      assignedVendors,
+    } = req.body || {};
 
     if (Array.isArray(checklist)) {
       event.checklist = checklist;
     }
     if (notes !== undefined) {
       event.notes = String(notes).slice(0, 3000);
+    }
+    if (coverImage !== undefined && isSafeMediaUrl(coverImage)) {
+      event.coverImage = String(coverImage || '').trim();
+      event.coverImageFileId = coverImage ? String(coverImageFileId || '').trim() : '';
+    }
+    if (Array.isArray(gallery)) {
+      event.gallery = gallery
+        .filter((g) => g && isSafeMediaUrl(g.url))
+        .slice(0, 40)
+        .map((g) => ({
+          url: String(g.url).trim(),
+          fileId: String(g.fileId || '').trim(),
+          title: String(g.title || '').trim().slice(0, 120),
+          uploadedAt: g.uploadedAt || new Date(),
+        }));
     }
 
     if (isStaff) {
@@ -580,6 +605,16 @@ export async function addEventPaymentMilestone(req, res, next) {
 
     await syncEventPaymentStatus(event);
 
+    if (event.customerId) {
+      createInAppNotification({
+        userId: event.customerId,
+        eventType: 'PAYMENT_UPDATE',
+        subject: `Payment Milestone: ${payment.milestoneName}`,
+        message: `₹${Number(payment.amount).toLocaleString('en-IN')} (${payment.status}) recorded for ${event.eventName}.`,
+        metadata: { link: '/my-events', eventId: String(event._id) },
+      }).catch(() => {});
+    }
+
     await recordAuditLog({
       req,
       action: 'PAYMENT_MILESTONE_RECORDED',
@@ -616,7 +651,18 @@ export async function updatePaymentMilestone(req, res, next) {
 
     await payment.save();
     const event = await Event.findById(payment.eventId);
-    if (event) await syncEventPaymentStatus(event);
+    if (event) {
+      await syncEventPaymentStatus(event);
+      if (event.customerId) {
+        createInAppNotification({
+          userId: event.customerId,
+          eventType: 'PAYMENT_UPDATE',
+          subject: `Payment Updated: ${payment.milestoneName}`,
+          message: `Payment status updated to ${payment.status} for ${event.eventName}.`,
+          metadata: { link: '/my-events', eventId: String(event._id) },
+        }).catch(() => {});
+      }
+    }
 
     await recordAuditLog({
       req,

@@ -4,6 +4,35 @@ import { Menu, Search, MapPin, ChevronDown, LogOut, User, Calendar, Briefcase } 
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { CITIES, DESKTOP_NAV_LINKS } from '../../data/navigation';
+import { getOptimizedImageUrl } from '../../utils/imagekit';
+import NotificationBell from './NotificationBell';
+
+function UserAvatar({ user, sizeClass = 'w-7 h-7' }) {
+  const src = getOptimizedImageUrl(user?.profileImage, {
+    width: 96,
+    height: 96,
+    crop: 'maintain_ratio',
+    focus: 'face',
+  });
+
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={user?.name || 'User avatar'}
+        className={`${sizeClass} rounded-full object-cover border border-[#C9A66B]/60 shrink-0`}
+      />
+    );
+  }
+
+  return (
+    <span
+      className={`${sizeClass} rounded-full bg-[#171717] text-[#FFFFFF] text-xs font-medium flex items-center justify-center shrink-0`}
+    >
+      {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+    </span>
+  );
+}
 
 export default function Header() {
   const { setDrawerOpen, setSearchOpen, selectedCity, setSelectedCity } = useApp();
@@ -46,17 +75,17 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-[#F7F3EC]/95 backdrop-blur-md border-b border-[#E9E2D8]">
-      {/* Mobile compact bar */}
+    <header className="sticky top-0 z-30 bg-[#F8F5EF]/95 backdrop-blur-md border-b border-[#EAE2D5]">
+      {/* Mobile compact header */}
       <div className="lg:hidden h-14 px-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 min-w-0">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-[#171717] hover:bg-[#E9E2D8]/50 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#171717] hover:bg-[#EAE2D5]/70 cursor-pointer"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
           <Link
             to="/"
@@ -66,21 +95,35 @@ export default function Header() {
           </Link>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <Link
-            to="/become-a-vendor"
-            className="text-[11px] font-medium px-2.5 py-1.5 rounded-md border border-[#C4A477] text-[#171717] bg-[#FFFFFF] whitespace-nowrap"
-          >
-            Become a Vendor
-          </Link>
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search events, venues and vendors"
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-md text-[#171717] hover:bg-[#E9E2D8]/50 cursor-pointer"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-[#171717] hover:bg-[#EAE2D5]/70 cursor-pointer"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-[18px] h-[18px]" aria-hidden="true" />
           </button>
+
+          <NotificationBell />
+
+          {isAuthenticated ? (
+        <Link
+  to="/profile"
+  aria-label="Open profile"
+  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full hover:bg-[#EAE2D5]/70"
+>
+  <UserAvatar user={user} sizeClass="w-8 h-8" />
+</Link>
+          ) : (
+            <Link
+              to="/login"
+              aria-label="Sign in"
+              className="min-h-[36px] px-3 inline-flex items-center justify-center rounded-full border border-[#EAE2D5] bg-[#FFFFFF] text-xs font-medium text-[#171717] hover:border-[#C9A66B] whitespace-nowrap"
+            >
+              Sign In
+            </Link>
+          )}
         </div>
       </div>
 
@@ -104,9 +147,10 @@ export default function Header() {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`text-xs xl:text-sm whitespace-nowrap shrink-0 transition-colors pb-0.5 border-b ${
+                  aria-current={active ? 'page' : undefined}
+                  className={`text-xs xl:text-sm whitespace-nowrap shrink-0 transition-colors pb-0.5 border-b-2 ${
                     active
-                      ? 'text-[#171717] font-medium border-[#C4A477]'
+                      ? 'text-[#171717] font-semibold border-[#C9A66B]'
                       : 'text-[#77716A] border-transparent hover:text-[#171717]'
                   }`}
                 >
@@ -117,26 +161,26 @@ export default function Header() {
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="text-xs xl:text-sm text-[#77716A] hover:text-[#171717] whitespace-nowrap shrink-0 pb-0.5 border-b border-transparent cursor-pointer"
+              className="text-xs xl:text-sm text-[#77716A] hover:text-[#171717] whitespace-nowrap shrink-0 pb-0.5 border-b-2 border-transparent cursor-pointer"
             >
               More
             </button>
           </nav>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="relative" ref={cityRef}>
             <button
               type="button"
               onClick={() => setCityMenuOpen((o) => !o)}
-              className="h-9 px-2 inline-flex items-center gap-1 text-xs font-medium text-[#77716A] hover:text-[#171717] rounded-md hover:bg-[#E9E2D8]/40 transition-colors whitespace-nowrap cursor-pointer"
+              className="h-9 px-2 inline-flex items-center gap-1 text-xs font-medium text-[#77716A] hover:text-[#171717] rounded-md hover:bg-[#EAE2D5]/50 transition-colors whitespace-nowrap cursor-pointer"
             >
-              <MapPin className="w-3.5 h-3.5 text-[#C4A477]" aria-hidden="true" />
+              <MapPin className="w-3.5 h-3.5 text-[#C9A66B]" aria-hidden="true" />
               <span>{selectedCity}</span>
               <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
             {cityMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-44 bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl py-1.5 shadow-sm z-40">
+              <div className="absolute right-0 mt-1.5 w-44 bg-[#FFFFFF] border border-[#EAE2D5] rounded-xl py-1.5 shadow-lg z-40">
                 {CITIES.map((city) => (
                   <button
                     key={city}
@@ -147,8 +191,8 @@ export default function Header() {
                     }}
                     className={`w-full text-left px-3.5 py-2 text-xs transition-colors cursor-pointer ${
                       selectedCity === city
-                        ? 'bg-[#F7F3EC] font-medium text-[#171717]'
-                        : 'text-[#77716A] hover:bg-[#F7F3EC]/60 hover:text-[#171717]'
+                        ? 'bg-[#F8F5EF] font-medium text-[#171717]'
+                        : 'text-[#77716A] hover:bg-[#F8F5EF]/60 hover:text-[#171717]'
                     }`}
                   >
                     {city}
@@ -162,16 +206,18 @@ export default function Header() {
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search events, venues and vendors"
-            className="w-9 h-9 inline-flex items-center justify-center rounded-md text-[#171717] hover:bg-[#E9E2D8]/50 transition-colors cursor-pointer"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-full text-[#171717] hover:bg-[#EAE2D5]/70 transition-colors cursor-pointer"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-4 h-4" aria-hidden="true" />
           </button>
+
+          <NotificationBell />
 
           <Link
             to="/become-a-vendor"
-            className="h-9 px-3 inline-flex items-center gap-1.5 rounded-md border border-[#C4A477] bg-[#FFFFFF] text-[#171717] text-xs font-medium hover:bg-[#F7F3EC] transition-colors whitespace-nowrap shrink-0"
+            className="h-9 px-3 inline-flex items-center gap-1.5 rounded-md border border-[#C9A66B] bg-[#FFFFFF] text-[#171717] text-xs font-medium hover:bg-[#F8F5EF] transition-colors whitespace-nowrap shrink-0"
           >
-            <Briefcase className="w-3.5 h-3.5 text-[#C4A477]" aria-hidden="true" />
+            <Briefcase className="w-3.5 h-3.5 text-[#C9A66B]" aria-hidden="true" />
             <span>Become a Vendor</span>
           </Link>
 
@@ -180,19 +226,18 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setAccountMenuOpen((o) => !o)}
-                className="h-9 pl-1.5 pr-2.5 inline-flex items-center gap-2 rounded-md border border-[#E9E2D8] bg-[#FFFFFF] hover:border-[#C4A477] transition-colors cursor-pointer"
+                aria-expanded={accountMenuOpen}
+                className="h-9 pl-1.5 pr-2.5 inline-flex items-center gap-2 rounded-full border border-[#EAE2D5] bg-[#FFFFFF] hover:border-[#C9A66B] transition-colors cursor-pointer"
               >
-                <span className="w-6 h-6 rounded-full bg-[#171717] text-[#FFFFFF] text-xs font-medium flex items-center justify-center">
-                  {user.name?.charAt(0)?.toUpperCase() || 'U'}
-                </span>
+                <UserAvatar user={user} sizeClass="w-6 h-6" />
                 <span className="text-xs font-medium text-[#171717] max-w-[84px] truncate">
                   {user.name?.split(' ')[0]}
                 </span>
               </button>
 
               {accountMenuOpen && (
-                <div className="absolute right-0 mt-1.5 w-56 bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl py-1.5 shadow-sm z-40">
-                  <div className="px-3.5 py-2 border-b border-[#E9E2D8]">
+                <div className="absolute right-0 mt-1.5 w-56 bg-[#FFFFFF] border border-[#EAE2D5] rounded-xl py-1.5 shadow-lg z-40">
+                  <div className="px-3.5 py-2 border-b border-[#EAE2D5]">
                     <p className="text-xs font-medium text-[#171717] truncate">
                       {user.name}
                     </p>
@@ -203,32 +248,32 @@ export default function Header() {
                   <Link
                     to="/profile"
                     onClick={() => setAccountMenuOpen(false)}
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs text-[#171717] hover:bg-[#F7F3EC]"
+                    className="flex items-center gap-2 px-3.5 py-2 text-xs text-[#171717] hover:bg-[#F8F5EF]"
                   >
-                    <User className="w-3.5 h-3.5 text-[#77716A]" />
-                    <span>Profile &amp; Security</span>
+                    <User className="w-3.5 h-3.5 text-[#77716A]" aria-hidden="true" />
+                    <span>My Profile</span>
                   </Link>
                   <Link
                     to={roleDashboardLink.path}
                     onClick={() => setAccountMenuOpen(false)}
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs text-[#171717] hover:bg-[#F7F3EC]"
+                    className="flex items-center gap-2 px-3.5 py-2 text-xs text-[#171717] hover:bg-[#F8F5EF]"
                   >
-                    <Calendar className="w-3.5 h-3.5 text-[#77716A]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#77716A]" aria-hidden="true" />
                     <span>{roleDashboardLink.label}</span>
                   </Link>
                   <Link
                     to="/saved"
                     onClick={() => setAccountMenuOpen(false)}
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs text-[#171717] hover:bg-[#F7F3EC]"
+                    className="flex items-center gap-2 px-3.5 py-2 text-xs text-[#171717] hover:bg-[#F8F5EF]"
                   >
                     <span>Saved Items</span>
                   </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs text-[#77716A] hover:text-[#171717] hover:bg-[#F7F3EC] border-t border-[#E9E2D8] mt-1 cursor-pointer"
+                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs text-[#77716A] hover:text-[#171717] hover:bg-[#F8F5EF] border-t border-[#EAE2D5] mt-1 cursor-pointer"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
+                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Sign Out</span>
                   </button>
                 </div>

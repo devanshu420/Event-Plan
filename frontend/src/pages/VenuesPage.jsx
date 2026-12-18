@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Users, Car, BedDouble, Zap, Accessibility, Search } from 'lucide-react';
 import { catalogService } from '../services/catalogService';
+import { getOptimizedImageUrl } from '../utils/imagekit';
 import Button from '../components/common/Button';
 
 const VENUE_TYPES = ['Garden', 'Banquet', 'Community Hall', 'Resort', 'Farmhouse', 'Guest House'];
@@ -190,10 +191,10 @@ export default function VenuesPage() {
               key={venue.id || venue._id}
               className="bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl overflow-hidden flex flex-col"
             >
-              <div className="relative aspect-[16/10] bg-[#F7F3EC]">
+              <div className="relative aspect-[16/10] bg-[#EAE2D5]">
                 {venue.images?.[0] && (
                   <img
-                    src={venue.images[0]}
+                    src={getOptimizedImageUrl(venue.images[0], { width: 640 })}
                     alt={venue.name}
                     className="w-full h-full object-cover"
                     loading="lazy"

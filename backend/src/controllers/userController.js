@@ -1,7 +1,9 @@
 import ApiError from '../utils/ApiError.js';
 import User from '../models/User.js';
 import CustomerProfile from '../models/CustomerProfile.js';
+import MediaAsset from '../models/MediaAsset.js';
 import { isSafeMediaUrl, isValidPhone, normalizePhone } from '../utils/sanitize.js';
+import { deleteFileFromImageKit } from '../services/imagekitService.js';
 
 export async function getProfile(req, res, next) {
   try {
@@ -93,24 +95,33 @@ export async function updateProfile(req, res, next) {
 
 export async function updateProfileImage(req, res, next) {
   try {
-    const { profileImage } = req.body || {};
+    const { profileImage, profileImageFileId = '' } = req.body || {};
     if (profileImage && !isSafeMediaUrl(profileImage)) {
       return next(new ApiError(400, 'Please provide a valid HTTP(S) or local image URL.'));
     }
 
-    const updated = await User.findByIdAndUpdate(
-      req.user.id,
-      { $set: { profileImage: typeof profileImage === 'string' ? profileImage.trim() : '' } },
-      { new: true }
-    );
-    if (!updated) {
+    const existingUser = await User.findById(req.user.id);
+    if (!existingUser) {
       return next(new ApiError(404, 'Profile not found.'));
+    }
+
+    const previousFileId = existingUser.profileImageFileId || '';
+    const nextUrl = typeof profileImage === 'string' ? profileImage.trim() : '';
+    const nextFileId = typeof profileImageFileId === 'string' ? profileImageFileId.trim() : '';
+
+    existingUser.profileImage = nextUrl;
+    existingUser.profileImageFileId = nextUrl ? nextFileId : '';
+    await existingUser.save();
+
+    if (previousFileId && previousFileId !== existingUser.profileImageFileId) {
+      deleteFileFromImageKit(previousFileId).catch(() => {});
+      MediaAsset.deleteOne({ imagekitFileId: previousFileId, ownerId: existingUser._id }).catch(() => {});
     }
 
     return res.status(200).json({
       success: true,
-      message: 'Profile image updated.',
-      user: updated.toJSON(),
+      message: nextUrl ? 'Profile photo updated.' : 'Profile photo removed.',
+      user: existingUser.toJSON(),
     });
   } catch (error) {
     return next(error);

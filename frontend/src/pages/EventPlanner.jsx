@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Info } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
@@ -34,6 +34,7 @@ export default function EventPlanner() {
   const { user, isAuthenticated } = useAuth();
   const { selectedCity, showToast } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
 
   const [step, setStep] = useState(1);
@@ -166,6 +167,11 @@ export default function EventPlanner() {
       sessionStorage.removeItem('utsava_custom_builder_draft');
       showToast('Enquiry logged successfully');
     } catch (err) {
+      if (err?.status === 401) {
+        showToast('Please sign in to submit a quotation request', 'error');
+        navigate('/login', { state: { from: location }, replace: true });
+        return;
+      }
       setErrorMsg(err.message || 'Could not submit enquiry.');
     } finally {
       setSubmitting(false);

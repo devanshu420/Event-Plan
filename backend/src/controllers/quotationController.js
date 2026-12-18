@@ -204,6 +204,13 @@ export async function addQuotationVersion(req, res, next) {
         },
       }).catch(() => {});
     }
+    await createInAppNotification({
+      userId: quotation.customerId,
+      eventType: 'QUOTATION_REVISED',
+      subject: `Quotation ${quotation.quotationNumber} Revised (v${nextVersionNumber})`,
+      message: `A revised quotation (INR ${calc.grandTotal.toLocaleString('en-IN')}) is ready for review.`,
+      metadata: { link: '/my-events', quotationId: String(quotation._id) },
+    });
 
     await recordAuditLog({
       req,

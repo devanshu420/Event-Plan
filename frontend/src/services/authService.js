@@ -76,10 +76,10 @@ export const authService = {
       body: payload,
     });
   },
-  updateProfileImage(profileImage) {
+  updateProfileImage(profileImage, profileImageFileId = '') {
     return apiRequest('/api/users/profile-image', {
       method: 'PATCH',
-      body: { profileImage },
+      body: { profileImage, profileImageFileId },
     });
   },
   getBootstrapStatus() {

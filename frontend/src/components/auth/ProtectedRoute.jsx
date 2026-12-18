@@ -21,6 +21,16 @@ export default function ProtectedRoute({ children, roles = [] }) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  if (user && user.isEmailVerified === false) {
+    return (
+      <Navigate
+        to={`/verify-email?email=${encodeURIComponent(user.email || '')}`}
+        state={{ from: location }}
+        replace
+      />
+    );
+  }
+
   const normalizedAllowed = roles.map((r) => String(r).toUpperCase());
   const userRole = String(user?.role || '').toUpperCase();
 

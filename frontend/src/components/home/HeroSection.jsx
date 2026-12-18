@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ArrowRight, Search } from 'lucide-react';
 import { MEDIA } from '../../data/media';
 import { useApp } from '../../context/AppContext';
+import { getOptimizedImageUrl } from '../../utils/imagekit';
 import Button from '../common/Button';
 
 export default function HeroSection() {
@@ -15,10 +16,10 @@ export default function HeroSection() {
 
     const ctx = gsap.context(() => {
       gsap.from('.hero-stagger', {
-        y: 18,
+        y: 16,
         opacity: 0,
-        duration: 0.65,
-        stagger: 0.09,
+        duration: 0.6,
+        stagger: 0.08,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
       });
@@ -27,51 +28,60 @@ export default function HeroSection() {
     return () => ctx.revert();
   }, []);
 
+  const heroSrc = getOptimizedImageUrl(MEDIA.heroWedding, { width: 1600, quality: 82 });
+
   return (
     <section
       ref={containerRef}
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-10 sm:pb-14"
+      className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-7 pb-8 sm:pb-12"
     >
-      <div className="relative rounded-2xl overflow-hidden bg-[#171717] min-h-[470px] sm:min-h-[550px] lg:min-h-[600px] flex items-end">
+      <div className="relative rounded-2xl overflow-hidden bg-[#171717] min-h-[420px] sm:min-h-[540px] lg:min-h-[580px] flex items-end shadow-sm">
         <img
-          src={MEDIA.heroWedding}
+          src={heroSrc}
           alt="Candlelit heritage courtyard wedding mandap"
           loading="eager"
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-[#171717]/92 via-[#171717]/45 to-[#171717]/15"
+          className="absolute inset-0 bg-gradient-to-t from-[#171717]/95 via-[#171717]/50 to-[#171717]/15"
           aria-hidden="true"
         />
 
-        <div className="relative z-10 w-full p-6 sm:p-10 lg:p-14 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div className="relative z-10 w-full p-5 sm:p-10 lg:p-14 flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8">
           <div className="max-w-2xl">
-            <p className="hero-stagger text-xs font-medium tracking-wide text-[#C4A477] mb-3">
+            <p className="hero-stagger text-[11px] sm:text-xs font-medium tracking-wide text-[#C9A66B] mb-2 sm:mb-3">
               {selectedCity} &amp; Expanding Cities · Event &amp; Wedding Platform
             </p>
-            <h1 className="hero-stagger font-serif text-3xl sm:text-5xl lg:text-[3.4rem] font-medium text-[#FFFFFF] leading-[1.08] tracking-tight">
+            <h1
+              className="hero-stagger font-serif font-medium text-[#FFFFFF] leading-[1.08] tracking-tight"
+              style={{ fontSize: 'clamp(1.85rem, 1.15rem + 3vw, 3.4rem)' }}
+            >
               Make Every Celebration Unforgettable.
             </h1>
-            <p className="hero-stagger mt-4 text-sm sm:text-base text-[#FFFFFF]/85 leading-relaxed max-w-xl">
+            <p className="hero-stagger mt-3 sm:mt-4 text-xs sm:text-base text-[#FFFFFF]/85 leading-relaxed max-w-xl">
               Plan weddings, family celebrations, and special events with the right venues, vendors, services, and expert coordination — all in one place.
             </p>
 
-            <div className="hero-stagger mt-6 flex flex-wrap items-center gap-3">
-              <Button to="/plan" variant="light" size="lg">
+            <div className="hero-stagger mt-5 sm:mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
+              <Button to="/plan" variant="light" size="lg" className="w-full sm:w-auto justify-center">
                 <span>Get a Quote / Start Planning</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Button>
-              <Button to="/packages" variant="lightOutline" size="lg">
-                Packages &amp; Builder
-              </Button>
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                className="h-12 px-4 rounded-md border border-[#FFFFFF]/30 text-[#FFFFFF] text-xs font-medium inline-flex items-center gap-2 hover:bg-[#FFFFFF]/10 cursor-pointer"
-              >
-                <Search className="w-4 h-4" aria-hidden="true" />
-                <span>Search Venues &amp; Vendors</span>
-              </button>
+              <div className="grid grid-cols-2 sm:flex gap-2.5 sm:gap-3">
+                <Button to="/packages" variant="lightOutline" size="md" className="justify-center">
+                  Packages
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  className="min-h-[44px] px-3.5 sm:px-4 rounded-md border border-[#FFFFFF]/35 bg-[#171717]/30 backdrop-blur-xs text-[#FFFFFF] text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[#FFFFFF]/15 cursor-pointer"
+                >
+                  <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">Search Venues</span>
+                </button>
+              </div>
             </div>
           </div>
 

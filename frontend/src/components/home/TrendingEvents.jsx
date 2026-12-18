@@ -1,39 +1,41 @@
-import { useState } from "react";
-import { TRENDING_EVENTS } from "../../data/events";
-import SectionHeading from "../common/SectionHeading";
-import EventCard from "../common/EventCard";
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { TRENDING_EVENTS } from '../../data/events';
+import SectionHeading from '../common/SectionHeading';
+import EventCard from '../common/EventCard';
 
 const FILTER_TABS = [
-  "All",
-  "Weddings",
-  "Birthdays",
-  "Engagements",
-  "Anniversaries",
-  "Corporate Events",
+  'All',
+  'Weddings',
+  'Birthdays',
+  'Engagements',
+  'Anniversaries',
+  'Corporate Events',
 ];
 
 export default function TrendingEvents() {
-  const [activeFilter, setActiveFilter] = useState("All");
+  const [activeFilter, setActiveFilter] = useState('All');
 
   const filtered =
-    activeFilter === "All"
+    activeFilter === 'All'
       ? TRENDING_EVENTS
       : TRENDING_EVENTS.filter((item) => item.category === activeFilter);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 reveal-section">
+    <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-14 reveal-section">
       <SectionHeading
         kicker="Visual Discovery Feed"
         title="Trending Event Inspiration"
         subtitle="Save looks that resonate with your celebration style — our Orai planners turn saved ideas into customised proposals."
-        actionLabel="Explore All"
-        actionTo="/explore"
+        actionLabel="View All Events"
+        actionTo="/explore?tab=events"
       />
 
       <div
         role="tablist"
         aria-label="Filter inspiration by event category"
-        className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6"
+        className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5 sm:mb-6"
       >
         {FILTER_TABS.map((tab) => {
           const active = activeFilter === tab;
@@ -44,10 +46,10 @@ export default function TrendingEvents() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveFilter(tab)}
-              className={`min-h-[40px] px-4 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[38px] sm:min-h-[40px] px-3.5 sm:px-4 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
-                  ? "bg-[#171717] text-[#FFFFFF] border-[#171717]"
-                  : "bg-[#FFFFFF] text-[#77716A] border-[#E9E2D8] hover:text-[#171717] hover:border-[#C4A477]"
+                  ? 'bg-[#171717] text-[#FFFFFF] border-[#171717]'
+                  : 'bg-[#FFFFFF] text-[#77716A] border-[#EAE2D5] hover:text-[#171717] hover:border-[#C9A66B]'
               }`}
             >
               {tab}
@@ -56,10 +58,25 @@ export default function TrendingEvents() {
         })}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-stretch">
-        {filtered.map((event) => (
-          <EventCard key={event.id} event={event} />
+      {/* Mobile: 2 columns, 4 items initially. Desktop: 4 columns, all items */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-stretch">
+        {filtered.map((event, idx) => (
+          <EventCard
+            key={event.id}
+            event={event}
+            className={idx >= 4 ? 'hidden md:flex' : ''}
+          />
         ))}
+      </div>
+
+      <div className="mt-5 sm:hidden">
+        <Link
+          to="/explore?tab=events"
+          className="w-full min-h-[44px] rounded-xl border border-[#EAE2D5] bg-[#FFFFFF] text-xs font-semibold text-[#171717] inline-flex items-center justify-center gap-2 hover:border-[#C9A66B] transition-colors"
+        >
+          <span>View All Events</span>
+          <ArrowRight className="w-4 h-4 text-[#C9A66B]" aria-hidden="true" />
+        </Link>
       </div>
     </section>
   );

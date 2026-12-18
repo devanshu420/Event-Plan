@@ -35,6 +35,7 @@ export function errorHandler(err, _req, res, _next) {
   res.status(statusCode).json({
     success: false,
     message,
+    code: err.code || undefined,
     errors: err.errors && err.errors.length ? err.errors : undefined,
   });
 }

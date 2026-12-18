@@ -143,6 +143,19 @@ const eventSchema = new mongoose.Schema(
       ],
       default: [],
     },
+    coverImage: { type: String, default: '', trim: true },
+    coverImageFileId: { type: String, default: '', trim: true },
+    gallery: {
+      type: [
+        {
+          url: { type: String, required: true, trim: true },
+          fileId: { type: String, default: '', trim: true },
+          title: { type: String, default: '', trim: true },
+          uploadedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
     notes: { type: String, default: '', maxlength: 3000 },
   },
   {

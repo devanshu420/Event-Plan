@@ -92,6 +92,9 @@ export const eventService = {
   markNotificationRead(id) {
     return apiRequest(`/api/notifications/${id}/read`, { method: 'PATCH' });
   },
+  markAllNotificationsRead() {
+    return apiRequest('/api/notifications/read-all', { method: 'PATCH' });
+  },
 
   // Vendor Portal
   getMyVendorProfile() {

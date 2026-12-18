@@ -3,7 +3,7 @@ import { DRAWER_SECTIONS } from '../../data/navigation';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#171717] text-[#F7F3EC] mt-20 pb-24 md:pb-12">
+    <footer className="bg-[#171717] text-[#F8F5EF] mt-14 sm:mt-20 pb-24 md:pb-12">
       <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-14 pb-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#FFFFFF]/12">
           <div className="lg:col-span-4">
@@ -19,7 +19,7 @@ export default function Footer() {
             <div className="mt-5">
               <Link
                 to="/become-a-vendor"
-                className="inline-flex items-center justify-center h-10 px-4 rounded-md bg-[#C4A477] text-[#171717] text-xs font-semibold hover:bg-[#d1b48c] transition-colors"
+                className="inline-flex items-center justify-center h-10 px-4 rounded-md bg-[#C9A66B] text-[#171717] text-xs font-semibold hover:bg-[#d1b48c] transition-colors"
               >
                 Become a Vendor Partner
               </Link>
@@ -64,7 +64,7 @@ export default function Footer() {
               <li><Link to="/about" className="hover:text-[#FFFFFF]">About Us</Link></li>
               <li><Link to="/how-it-works" className="hover:text-[#FFFFFF]">How It Works</Link></li>
               <li><Link to="/contact" className="hover:text-[#FFFFFF]">Contact / Get a Quote</Link></li>
-              <li><Link to="/become-a-vendor" className="hover:text-[#FFFFFF] text-[#C4A477]">Become a Vendor</Link></li>
+              <li><Link to="/become-a-vendor" className="hover:text-[#FFFFFF] text-[#C9A66B]">Become a Vendor</Link></li>
               <li><Link to="/privacy" className="hover:text-[#FFFFFF]">Privacy Policy</Link></li>
               <li><Link to="/terms" className="hover:text-[#FFFFFF]">Terms &amp; Conditions</Link></li>
             </ul>

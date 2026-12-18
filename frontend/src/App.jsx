@@ -62,13 +62,13 @@ function ToastBanner() {
 
 function AppShell() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F3EC] text-[#171717]">
+    <div className="min-h-dvh flex flex-col bg-[#F8F5EF] text-[#171717]">
       <ScrollToTop />
       <Header />
       <SideDrawer />
       <SearchOverlay />
 
-      <main className="flex-1">
+      <main className="flex-1 pb-20 md:pb-0">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/explore" element={<Explore />} />
@@ -81,7 +81,14 @@ function AppShell() {
           <Route path="/vendors" element={<VendorsPage />} />
           <Route path="/vendor/:slug" element={<VendorDetails />} />
           <Route path="/gallery" element={<GalleryPage />} />
-          <Route path="/plan" element={<EventPlanner />} />
+          <Route
+            path="/plan"
+            element={
+              <ProtectedRoute>
+                <EventPlanner />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/saved" element={<Saved />} />
 
           {/* Authentication & Onboarding */}

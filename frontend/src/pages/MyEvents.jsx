@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Calendar, CheckCircle2, FileText, CreditCard, ListChecks, Clock } from 'lucide-react';
+import { Calendar, CheckCircle2, FileText, CreditCard, ListChecks, Clock, Trash2 } from 'lucide-react';
 import { eventService } from '../services/eventService';
+import { mediaService } from '../services/mediaService';
 import { useApp } from '../context/AppContext';
+import { getOptimizedImageUrl } from '../utils/imagekit';
 import Button from '../components/common/Button';
+import ImageUploader from '../components/common/ImageUploader';
 
 export default function MyEvents() {
   const { showToast } = useApp();
@@ -226,6 +229,77 @@ export default function MyEvents() {
                       <div className="p-3.5 rounded-lg bg-[#F7F3EC]">
                         <p className="text-[#77716A]">Budget Guidance</p>
                         <p className="font-semibold mt-0.5">{detail.event.budget}</p>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[#77716A] mb-3">
+                        Event Inspiration &amp; Cover Photos
+                      </h3>
+                      <div className="space-y-4">
+                        <div className="max-w-sm">
+                          <ImageUploader
+                            value={detail.event.coverImage || ''}
+                            fileId={detail.event.coverImageFileId || ''}
+                            folder="events"
+                            category={detail.event.eventType}
+                            eventId={detail.event.id || detail.event._id}
+                            label="Event Cover Photo"
+                            compact
+                            onUploaded={async (res) => {
+                              await eventService.updateEvent(detail.event.id || detail.event._id, {
+                                coverImage: res.url,
+                                coverImageFileId: res.fileId || '',
+                              });
+                              showToast('Event cover photo updated');
+                              loadDetail(detail.event.id || detail.event._id);
+                            }}
+                            onRemove={
+                              detail.event.coverImage
+                                ? async () => {
+                                    if (detail.event.coverImageFileId) {
+                                      mediaService.deleteMedia(detail.event.coverImageFileId).catch(() => {});
+                                    }
+                                    await eventService.updateEvent(detail.event.id || detail.event._id, {
+                                      coverImage: '',
+                                      coverImageFileId: '',
+                                    });
+                                    showToast('Event cover photo removed');
+                                    loadDetail(detail.event.id || detail.event._id);
+                                  }
+                                : undefined
+                            }
+                          />
+                        </div>
+
+                        {(detail.event.gallery || []).length > 0 && (
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            {detail.event.gallery.map((g, idx) => (
+                              <div key={`${g.url}-${idx}`} className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[#EAE2D5]">
+                                <img
+                                  src={getOptimizedImageUrl(g.url, { width: 420 })}
+                                  alt={g.title || 'Event reference'}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover"
+                                />
+                                <button
+                                  type="button"
+                                  aria-label="Remove event photo"
+                                  onClick={async () => {
+                                    if (g.fileId) mediaService.deleteMedia(g.fileId).catch(() => {});
+                                    const nextGallery = detail.event.gallery.filter((_, i) => i !== idx);
+                                    await eventService.updateEvent(detail.event.id || detail.event._id, { gallery: nextGallery });
+                                    showToast('Photo removed');
+                                    loadDetail(detail.event.id || detail.event._id);
+                                  }}
+                                  className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-[#FFFFFF]/90 text-[#8A2C2C] flex items-center justify-center cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 

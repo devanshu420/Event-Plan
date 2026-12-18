@@ -28,6 +28,17 @@ export async function protect(req, _res, next) {
       return next(new ApiError(401, 'Account is unavailable or suspended.'));
     }
 
+    if (!user.isEmailVerified) {
+      return next(
+        new ApiError(
+          403,
+          'Please verify your email address before accessing this resource.',
+          [],
+          'EMAIL_NOT_VERIFIED'
+        )
+      );
+    }
+
     if (Number(decoded.tv || 0) !== Number(user.tokenVersion || 0)) {
       return next(
         new ApiError(401, 'Your session is no longer valid after a password update. Please sign in again.')
@@ -55,6 +66,7 @@ export async function optionalAuth(req, _res, next) {
         user &&
         user.isActive !== false &&
         user.accountStatus === 'ACTIVE' &&
+        user.isEmailVerified === true &&
         Number(decoded.tv || 0) === Number(user.tokenVersion || 0)
       ) {
         req.user = user.toJSON();

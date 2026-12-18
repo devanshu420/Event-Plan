@@ -42,6 +42,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    profileImageFileId: {
+      type: String,
+      default: '',
+    },
     city: {
       type: String,
       default: 'Indore',

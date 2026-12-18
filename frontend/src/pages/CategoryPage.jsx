@@ -8,6 +8,7 @@ import EventCard from '../components/common/EventCard';
 import VendorCard from '../components/common/VendorCard';
 import ImageCard from '../components/common/ImageCard';
 import Button from '../components/common/Button';
+import { getOptimizedImageUrl } from '../utils/imagekit';
 
 export default function CategoryPage() {
   const { categorySlug } = useParams();
@@ -31,9 +32,10 @@ export default function CategoryPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
         <div className="relative rounded-2xl overflow-hidden bg-[#171717] min-h-[380px] sm:min-h-[460px] flex items-end">
           <img
-            src={config.heroImage}
+            src={getOptimizedImageUrl(config.heroImage, { width: 1400 })}
             alt={config.name}
             loading="eager"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover"
           />
@@ -72,23 +74,24 @@ export default function CategoryPage() {
           title={config.subFunctionsTitle}
           subtitle="Every function is styled with cohesive design direction and coordinated by your dedicated Utsava lead."
         />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {config.subFunctions.map((fn) => (
             <div
               key={fn.title}
-              className="bg-[#FFFFFF] border border-[#E9E2D8] rounded-xl overflow-hidden flex flex-col"
+              className="bg-[#FFFFFF] border border-[#EAE2D5] rounded-xl overflow-hidden flex flex-col"
             >
               <ImageCard
                 src={fn.image}
                 alt={fn.title}
                 fallbackTitle={fn.title}
+                optimizeWidth={600}
                 className="aspect-[4/3]"
               />
-              <div className="p-5 flex-1">
-                <h3 className="font-serif text-xl font-medium text-[#171717]">
+              <div className="p-3.5 sm:p-5 flex-1">
+                <h3 className="font-serif text-base sm:text-xl font-medium text-[#171717]">
                   {fn.title}
                 </h3>
-                <p className="mt-2 text-sm text-[#77716A] leading-relaxed">
+                <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-[#77716A] leading-relaxed line-clamp-3">
                   {fn.description}
                 </p>
               </div>
@@ -104,7 +107,7 @@ export default function CategoryPage() {
           title={`${config.name} Inspiration`}
           subtitle="Save your favourite aesthetics to share directly with your Utsava planner."
         />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {inspirationToShow.map((ev) => (
             <EventCard key={ev.id} event={ev} />
           ))}
