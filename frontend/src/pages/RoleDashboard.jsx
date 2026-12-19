@@ -1,11 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ShieldAlert, CheckCircle2, XCircle, Ban, RefreshCw, Plus, Trash2 } from 'lucide-react';
+import { ShieldAlert, CheckCircle2, XCircle, Ban, RefreshCw, Plus, Trash2, Star } from 'lucide-react';
 import { eventService } from '../services/eventService';
+import { catalogService } from '../services/catalogService';
 import { mediaService } from '../services/mediaService';
 import { useApp } from '../context/AppContext';
 import { getOptimizedImageUrl } from '../utils/imagekit';
 import Button from '../components/common/Button';
 import ImageUploader from '../components/common/ImageUploader';
+import CategorySpecificFields from '../components/vendor/CategorySpecificFields';
+import {
+  VendorFunctionsAndReviewsTab,
+  VendorListingsTab,
+  VendorOverviewStats,
+  VendorPackagesTab,
+} from '../components/dashboard/VendorMarketplaceManager';
+import {
+  AdminCategoriesAndCmsTab,
+  AdminListingsModerationTab,
+} from '../components/dashboard/AdminMarketplaceManager';
 
 export default function RoleDashboard({ mode }) {
   const { showToast } = useApp();
@@ -135,6 +147,8 @@ function AdminWorkspace({ showToast, staffOnly = false }) {
       <div role="tablist" aria-label="Admin sections" className="flex items-center gap-2 overflow-x-auto no-scrollbar">
         {[
           !staffOnly && { id: 'vendors', label: `Vendor Approvals (${data.vendors.length})` },
+          !staffOnly && { id: 'listings', label: 'Listings Moderation' },
+          !staffOnly && { id: 'cms', label: 'Categories & CMS' },
           { id: 'enquiries', label: `Enquiries (${data.enquiries.length})` },
           { id: 'events', label: `Events, Quotes & Finance (${data.events.length})` },
           !staffOnly && { id: 'users', label: `Users & Roles (${data.users.length})` },
@@ -228,11 +242,28 @@ function AdminWorkspace({ showToast, staffOnly = false }) {
                     Reactivate
                   </button>
                 )}
+                {v.approvalStatus === 'APPROVED' && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await eventService.toggleVendorFeatured(v.id || v._id, !v.isFeatured);
+                      showToast(v.isFeatured ? 'Removed from featured' : 'Marked as featured vendor');
+                      load();
+                    }}
+                    className="h-9 px-3 rounded-md border border-[#EAE2D5] text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Star className="w-3.5 h-3.5 text-[#C9A66B]" />
+                    <span>{v.isFeatured ? 'Unfeature' : 'Feature'}</span>
+                  </button>
+                )}
               </div>
             </div>
           ))}
         </div>
       )}
+
+      {tab === 'listings' && !staffOnly && <AdminListingsModerationTab showToast={showToast} />}
+      {tab === 'cms' && !staffOnly && <AdminCategoriesAndCmsTab showToast={showToast} />}
 
       {/* Enquiries Management */}
       {tab === 'enquiries' && (
@@ -574,7 +605,13 @@ function AdminWorkspace({ showToast, staffOnly = false }) {
 
 function VendorWorkspace({ showToast }) {
   const [profile, setProfile] = useState(null);
+  const [overview, setOverview] = useState(null);
   const [services, setServices] = useState([]);
+  const [listings, setListings] = useState([]);
+  const [packages, setPackages] = useState([]);
+  const [allFunctions, setAllFunctions] = useState([]);
+  const [functionMappings, setFunctionMappings] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [availability, setAvailability] = useState([]);
   const [assignments, setAssignments] = useState({ events: [], functions: [], quotations: [] });
   const [enquiries, setEnquiries] = useState([]);
@@ -600,18 +637,26 @@ function VendorWorkspace({ showToast }) {
     experienceYears: 0,
     startingPrice: '',
     description: '',
+    categorySpecificDetails: {},
   });
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [meRes, assignRes, enqRes] = await Promise.all([
+      const [meRes, assignRes, enqRes, fnRes] = await Promise.all([
         eventService.getMyVendorProfile(),
         eventService.getMyVendorAssignments(),
         eventService.getMyVendorEnquiries(),
+        catalogService.getWeddingFunctions().catch(() => ({ weddingFunctions: [] })),
       ]);
       setProfile(meRes.vendor);
+      setOverview(meRes.overview || null);
       setServices(meRes.services || []);
+      setListings(meRes.listings || []);
+      setPackages(meRes.packages || []);
+      setFunctionMappings(meRes.functionMappings || []);
+      setReviews(meRes.reviews || []);
+      setAllFunctions(fnRes.weddingFunctions || []);
       setAvailability(meRes.availability || []);
       setAssignments(assignRes);
       setEnquiries(enqRes.enquiries || []);
@@ -624,6 +669,7 @@ function VendorWorkspace({ showToast }) {
           experienceYears: meRes.vendor.experienceYears || 0,
           startingPrice: meRes.vendor.pricing?.startingPrice || '',
           description: meRes.vendor.description || '',
+          categorySpecificDetails: meRes.vendor.categorySpecificDetails || {},
         });
       }
     } catch (err) {
@@ -672,12 +718,17 @@ function VendorWorkspace({ showToast }) {
         </div>
       )}
 
+      <VendorOverviewStats overview={overview} />
+
       <div role="tablist" aria-label="Vendor portal tabs" className="flex items-center gap-2 overflow-x-auto no-scrollbar">
         {[
           { id: 'overview', label: 'Overview & Profile' },
+          { id: 'listings', label: `Listings (${listings.length})` },
+          { id: 'packages', label: `Packages (${packages.length})` },
           { id: 'services', label: `Services (${services.length})` },
+          { id: 'functions', label: `Functions, Enquiries & Reviews` },
           { id: 'availability', label: `Availability (${availability.length})` },
-          { id: 'assignments', label: `Assigned Events & Enquiries (${assignments.events.length})` },
+          { id: 'assignments', label: `Assignments (${assignments.events.length})` },
         ].map((t) => (
           <button
             key={t.id}
@@ -772,6 +823,15 @@ function VendorWorkspace({ showToast }) {
                 <label className="block font-medium mb-1">Description</label>
                 <textarea rows={3} value={profileEdit.description} onChange={(e) => setProfileEdit((p) => ({ ...p, description: e.target.value }))} className="w-full p-3 rounded-md border border-[#EAE2D5]" />
               </div>
+              <CategorySpecificFields
+                categoryName={profile.vendorType}
+                isGroupOnly={Boolean(profile.isGroupOnly)}
+                minTeamSize={profile.minTeamSize || 1}
+                details={profileEdit.categorySpecificDetails || {}}
+                onChange={(nextDetails) =>
+                  setProfileEdit((p) => ({ ...p, categorySpecificDetails: nextDetails }))
+                }
+              />
               <Button type="submit" variant="primary">Save Business Profile</Button>
             </form>
           </div>
@@ -836,6 +896,25 @@ function VendorWorkspace({ showToast }) {
             </div>
           </div>
         </div>
+      )}
+
+      {tab === 'listings' && (
+        <VendorListingsTab profile={profile} listings={listings} showToast={showToast} onReload={load} />
+      )}
+
+      {tab === 'packages' && (
+        <VendorPackagesTab packages={packages} listings={listings} showToast={showToast} onReload={load} />
+      )}
+
+      {tab === 'functions' && (
+        <VendorFunctionsAndReviewsTab
+          allFunctions={allFunctions}
+          functionMappings={functionMappings}
+          reviews={reviews}
+          enquiries={enquiries}
+          showToast={showToast}
+          onReload={load}
+        />
       )}
 
       {tab === 'services' && (

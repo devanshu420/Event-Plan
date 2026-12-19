@@ -1,7 +1,11 @@
 import dotenv from 'dotenv';
 import { connectDB, disconnectDB } from '../config/db.js';
 import User from '../models/User.js';
-import VendorCategory, { DEFAULT_VENDOR_CATEGORIES } from '../models/VendorCategory.js';
+import VendorCategory from '../models/VendorCategory.js';
+import {
+  linkDemoVendorsToMarketplace,
+  seedMarketplaceTaxonomyAndContent,
+} from './marketplaceSeedData.js';
 import Vendor from '../models/Vendor.js';
 import VendorService from '../models/VendorService.js';
 import Venue from '../models/Venue.js';
@@ -24,15 +28,8 @@ const DEMO_IMAGES = {
 const DEMO_VENDOR_PASSWORD = 'DemoVendorPassword123';
 
 export async function runSeed() {
-  // 1. Seed Vendor Categories
-  for (let i = 0; i < DEFAULT_VENDOR_CATEGORIES.length; i += 1) {
-    const cat = DEFAULT_VENDOR_CATEGORIES[i];
-    await VendorCategory.updateOne(
-      { slug: cat.slug },
-      { $setOnInsert: { ...cat, displayOrder: i + 1, isActive: true } },
-      { upsert: true }
-    );
-  }
+  // 1. Seed 14 Vendor Categories, Subcategories, 12 Wedding Functions, Locations & Dynamic CMS
+  const { categoryMap, functionMap } = await seedMarketplaceTaxonomyAndContent();
 
   // 2. Optional Admin from environment variables
   const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
@@ -628,6 +625,9 @@ export async function runSeed() {
     },
     { upsert: true }
   );
+
+  // 8. Link Demo Vendors into VendorListings & WeddingFunctionMappings
+  await linkDemoVendorsToMarketplace({ categoryMap, functionMap });
 
   console.log('[Seed] Database seeding complete.');
 }

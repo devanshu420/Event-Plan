@@ -69,6 +69,35 @@ const enquirySchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Vendor',
       default: null,
+      index: true,
+    },
+    vendorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Vendor',
+      default: null,
+      index: true,
+    },
+    listingId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'VendorListing',
+      default: null,
+      index: true,
+    },
+    serviceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'VendorService',
+      default: null,
+    },
+    weddingFunctionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'WeddingFunction',
+      default: null,
+    },
+    vendorResponse: {
+      message: { type: String, default: '', trim: true },
+      quotationAmount: { type: Number, default: null, min: 0 },
+      respondedAt: { type: Date, default: null },
+      respondedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     },
     customBuilderConfig: {
       type: mongoose.Schema.Types.Mixed,

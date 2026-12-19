@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { toFile } from '@imagekit/nodejs';
 import ApiError from '../utils/ApiError.js';
 import { getImageKitClient, getImageKitConfig } from '../config/imagekit.js';
+import logger, { formatErrorDetails } from '../utils/logger.js';
 
 export const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/jpeg',
@@ -15,29 +16,135 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Set([
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB default
 export const MAX_PORTFOLIO_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 
-const FOLDER_MAP = {
-  profile: '/utsava/profiles',
-  profiles: '/utsava/profiles',
-  events: '/utsava/events',
-  event: '/utsava/events',
-  vendors: '/utsava/vendors',
-  vendor: '/utsava/vendors',
-  portfolio: '/utsava/vendors/portfolio',
-  services: '/utsava/services',
-  service: '/utsava/services',
-  categories: '/utsava/categories',
-  category: '/utsava/categories',
-  collections: '/utsava/collections',
-  collection: '/utsava/collections',
-  gallery: '/utsava/gallery',
-  venues: '/utsava/venues',
-  menus: '/utsava/menus',
-  general: '/utsava/general',
-};
+const VENDOR_PURPOSES = new Set([
+  'venue',
+  'catering',
+  'decoration',
+  'lighting',
+  'photography',
+  'accommodation',
+  'portfolio',
+  'documents',
+  'services',
+  'packages',
+  'profile',
+]);
 
-export function resolveImageKitFolder(folder = 'general') {
-  const key = String(folder || 'general').trim().toLowerCase();
-  return FOLDER_MAP[key] || FOLDER_MAP.general;
+function slugPart(value, fallback = 'utsava') {
+  const cleaned = String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 36);
+  return cleaned || fallback;
+}
+
+function getExtensionFromFilenameOrMime(fileName = '', mimeType = 'image/jpeg') {
+  const match = String(fileName || '').match(/\.([a-zA-Z0-9]{2,5})$/);
+  if (match) {
+    const ext = match[1].toLowerCase();
+    if (['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif'].includes(ext)) return ext;
+  }
+  const mimeMap = {
+    'image/jpeg': 'jpg',
+    'image/jpg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/avif': 'avif',
+    'image/gif': 'gif',
+  };
+  return mimeMap[String(mimeType || '').toLowerCase()] || 'jpg';
+}
+
+/**
+ * Generates dynamic, collision-free filenames:
+ * <uploader-or-business>-<purpose>-<YYYYMMDD>-<HHMMSS>-<4hex>.<ext>
+ */
+export function generateDynamicFileName({
+  uploaderName = 'utsava',
+  businessName = '',
+  purpose = 'media',
+  originalName = 'image.jpg',
+  mimeType = 'image/jpeg',
+} = {}) {
+  const actor = slugPart(businessName || uploaderName, 'utsava');
+  const purposeSlug = slugPart(purpose, 'media');
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const datePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+  const timePart = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const uid = crypto.randomBytes(2).toString('hex');
+  const ext = getExtensionFromFilenameOrMime(originalName, mimeType);
+  return `${actor}-${purposeSlug}-${datePart}-${timePart}-${uid}.${ext}`;
+}
+
+/**
+ * Resolves the structured Utsava ImageKit folder hierarchy:
+ * - Utsava/users/{userId}/profile
+ * - Utsava/vendors/{vendorId}/{purpose}
+ * - Utsava/events/{eventId}/{cover|gallery}
+ * - Utsava/categories/{categoryId}
+ * - Utsava/collections/{collectionId}
+ * - Utsava/banners
+ * - Utsava/admin
+ */
+export function resolveImageKitFolder({
+  folder = 'general',
+  purpose = '',
+  ownerId = '',
+  vendorId = '',
+  eventId = '',
+  categoryId = '',
+  collectionId = '',
+} = {}) {
+  const f = String(folder || 'general').trim().toLowerCase();
+  const p = slugPart(purpose || f, 'general');
+
+  if (f === 'profile' || f === 'profiles' || f === 'user') {
+    const uid = ownerId ? String(ownerId).replace(/[^a-zA-Z0-9_-]/g, '') : 'shared';
+    return `/Utsava/users/${uid}/profile`;
+  }
+
+  if (
+    vendorId ||
+    f === 'vendor' ||
+    f === 'vendors' ||
+    f === 'portfolio' ||
+    f === 'services' ||
+    f === 'venues' ||
+    f === 'menus' ||
+    VENDOR_PURPOSES.has(p)
+  ) {
+    const vid = vendorId ? String(vendorId).replace(/[^a-zA-Z0-9_-]/g, '') : 'general';
+    const sub = VENDOR_PURPOSES.has(p) ? p : f === 'venues' ? 'venue' : f === 'menus' ? 'catering' : 'portfolio';
+    return `/Utsava/vendors/${vid}/${sub}`;
+  }
+
+  if (eventId || f === 'event' || f === 'events') {
+    const eid = eventId ? String(eventId).replace(/[^a-zA-Z0-9_-]/g, '') : 'general';
+    const sub = p === 'cover' ? 'cover' : 'gallery';
+    return `/Utsava/events/${eid}/${sub}`;
+  }
+
+  if (categoryId || f === 'category' || f === 'categories') {
+    const cid = categoryId ? String(categoryId).replace(/[^a-zA-Z0-9_-]/g, '') : 'general';
+    return `/Utsava/categories/${cid}`;
+  }
+
+  if (collectionId || f === 'collection' || f === 'collections') {
+    const colId = collectionId ? String(collectionId).replace(/[^a-zA-Z0-9_-]/g, '') : 'general';
+    return `/Utsava/collections/${colId}`;
+  }
+
+  if (f === 'banner' || f === 'banners') {
+    return '/Utsava/banners';
+  }
+
+  if (f === 'admin' || f === 'gallery') {
+    return '/Utsava/admin';
+  }
+
+  return `/Utsava/admin/${p}`;
 }
 
 export function sanitizeFileName(name = 'image.jpg') {
@@ -45,7 +152,7 @@ export function sanitizeFileName(name = 'image.jpg') {
     .trim()
     .replace(/[^a-zA-Z0-9._-]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return base.slice(0, 100) || `utsava-${Date.now()}.jpg`;
+  return base.slice(0, 120) || `utsava-${Date.now()}.jpg`;
 }
 
 export function validateImageMetadata({ mimeType, sizeBytes, folder = 'general' }) {
@@ -58,7 +165,9 @@ export function validateImageMetadata({ mimeType, sizeBytes, folder = 'general' 
   }
   const bytes = Number(sizeBytes);
   const maxAllowed =
-    folder === 'portfolio' || folder === 'gallery' || folder === 'events'
+    ['portfolio', 'gallery', 'events', 'vendors', 'venue', 'catering', 'decoration', 'banners'].includes(
+      String(folder || '').toLowerCase()
+    )
       ? MAX_PORTFOLIO_IMAGE_BYTES
       : MAX_IMAGE_BYTES;
 
@@ -84,7 +193,7 @@ export function getClientUploadAuthParams() {
     throw new ApiError(503, 'ImageKit media storage is not configured on the server.');
   }
 
-  const expire = Math.floor(Date.now() / 1000) + 15 * 60; // 15 min window
+  const expire = Math.floor(Date.now() / 1000) + 15 * 60;
   const token = crypto.randomUUID();
   const auth = client.helper.getAuthenticationParameters(token, expire);
 
@@ -101,7 +210,7 @@ export async function uploadBufferToImageKit({
   buffer,
   fileName,
   mimeType,
-  folder = 'general',
+  folder = '/Utsava/admin',
   tags = [],
 }) {
   const cfg = getImageKitConfig();
@@ -110,9 +219,9 @@ export async function uploadBufferToImageKit({
     throw new ApiError(503, 'ImageKit media storage is not configured on the server.');
   }
 
+  const resolvedFolder = folder.startsWith('/') ? folder : resolveImageKitFolder({ folder });
   validateImageMetadata({ mimeType, sizeBytes: buffer.length, folder });
 
-  const resolvedFolder = resolveImageKitFolder(folder);
   const safeName = sanitizeFileName(fileName);
   const uploadable = await toFile(buffer, safeName, { type: mimeType });
 
@@ -121,8 +230,8 @@ export async function uploadBufferToImageKit({
       file: uploadable,
       fileName: safeName,
       folder: resolvedFolder,
-      useUniqueFileName: true,
-      tags: Array.isArray(tags) && tags.length ? tags.slice(0, 10) : ['utsava', folder],
+      useUniqueFileName: false,
+      tags: Array.isArray(tags) && tags.length ? tags.slice(0, 10) : ['utsava'],
     });
 
     return {
@@ -132,8 +241,11 @@ export async function uploadBufferToImageKit({
       name: response.name || safeName,
       thumbnailUrl: response.thumbnailUrl || response.url,
       size: response.size || buffer.length,
+      width: response.width || null,
+      height: response.height || null,
     };
   } catch (error) {
+    logger.error('UPLOAD', 'ImageKit file upload failed', formatErrorDetails(error, { fileName: safeName, folder: resolvedFolder }));
     throw new ApiError(
       502,
       `Image upload failed: ${error?.message || 'Unable to reach ImageKit service.'}`
@@ -150,11 +262,10 @@ export async function deleteFileFromImageKit(fileId) {
     await client.files.delete(fileId.trim());
     return true;
   } catch (error) {
-    // Ignore 404 NotFoundError if file was already removed in ImageKit
     if (error?.status === 404 || error?.name === 'NotFoundError') {
       return false;
     }
-    console.error('[ImageKit] Failed to delete file:', fileId, error?.message || error);
+    logger.error('UPLOAD', 'ImageKit failed to delete file', formatErrorDetails(error, { fileId }));
     return false;
   }
 }

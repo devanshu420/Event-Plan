@@ -5,12 +5,17 @@ import { catalogService } from '../services/catalogService';
 import { useApp } from '../context/AppContext';
 import { getOptimizedImageUrl } from '../utils/imagekit';
 import Button from '../components/common/Button';
+import VendorMarketplaceDetails from '../components/vendor/VendorMarketplaceDetails';
 
 export default function VendorDetails() {
   const { slug } = useParams();
   const { isItemSaved, toggleSave } = useApp();
   const [vendor, setVendor] = useState(null);
   const [services, setServices] = useState([]);
+  const [listings, setListings] = useState([]);
+  const [packages, setPackages] = useState([]);
+  const [functionMappings, setFunctionMappings] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [activeImage, setActiveImage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,6 +28,10 @@ export default function VendorDetails() {
       .then((res) => {
         setVendor(res.vendor);
         setServices(res.services || []);
+        setListings(res.listings || []);
+        setPackages(res.packages || []);
+        setFunctionMappings(res.functionMappings || []);
+        setReviews(res.reviews || []);
         setActiveImage(0);
       })
       .catch((err) => {
@@ -160,11 +169,11 @@ export default function VendorDetails() {
 
           <div className="flex gap-3">
             <Button
-              to={`/plan?city=${encodeURIComponent(vendor.city)}&type=Wedding`}
+              to={`/plan?vendorId=${encodeURIComponent(vendor.id || vendor._id)}&vendorName=${encodeURIComponent(vendor.businessName)}&city=${encodeURIComponent(vendor.city)}&type=Wedding`}
               variant="primary"
               className="flex-1"
             >
-              Enquire for Your Event
+              Get a Quote
             </Button>
             <button
               type="button"
@@ -187,6 +196,17 @@ export default function VendorDetails() {
           </div>
         </div>
       </div>
+
+      <VendorMarketplaceDetails
+        vendor={vendor}
+        listings={listings}
+        packages={packages}
+        functionMappings={functionMappings}
+        reviews={reviews}
+        onRatingUpdated={(nextRating) =>
+          setVendor((prev) => (prev ? { ...prev, rating: nextRating } : prev))
+        }
+      />
     </div>
   );
 }

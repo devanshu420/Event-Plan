@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -7,6 +8,7 @@ import { csrfOriginCheck } from './middleware/csrfOriginMiddleware.js';
 import { apiRateLimiter } from './middleware/rateLimitMiddleware.js';
 import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
 import { isMongoConnected } from './config/db.js';
+import logger from './utils/logger.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import vendorRoutes from './routes/vendorRoutes.js';
@@ -19,7 +21,8 @@ import savedRoutes from './routes/savedRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import mediaRoutes from './routes/mediaRoutes.js';
-import { listVendorCategories } from './controllers/vendorController.js';
+import marketplaceRoutes from './routes/marketplaceRoutes.js';
+import reviewRoutes from './routes/reviewRoutes.js';
 import { updateEventFunction } from './controllers/eventController.js';
 import { protect } from './middleware/authMiddleware.js';
 import { authorize } from './middleware/roleMiddleware.js';
@@ -28,6 +31,46 @@ export function createApiApp() {
   const app = express();
 
   app.set('trust proxy', 1);
+
+  // Attach correlation/request ID and request lifecycle logging (Cloud Run friendly)
+  app.use((req, res, next) => {
+    const startedAt = Date.now();
+    const incomingId = req.headers['x-request-id'];
+    const traceHeader = req.headers['x-cloud-trace-context'];
+    const cloudTraceId =
+      typeof traceHeader === 'string' ? traceHeader.split('/')[0].trim() : '';
+    const requestId =
+      (typeof incomingId === 'string' && incomingId.trim()) ||
+      cloudTraceId ||
+      crypto.randomUUID();
+    req.requestId = requestId;
+    res.setHeader('X-Request-Id', requestId);
+
+    res.on('finish', () => {
+      if (process.env.NODE_ENV === 'test') return;
+      const durationMs = Date.now() - startedAt;
+      const isHealth = req.originalUrl.startsWith('/api/health');
+      if (isHealth && res.statusCode < 400) return;
+
+      const meta = {
+        requestId,
+        method: req.method,
+        route: req.originalUrl,
+        statusCode: res.statusCode,
+        durationMs,
+        userId: req.user?.id || undefined,
+      };
+      if (res.statusCode >= 500) {
+        logger.error('HTTP', `${req.method} ${req.originalUrl} -> ${res.statusCode}`, meta);
+      } else if (res.statusCode >= 400) {
+        logger.warn('HTTP', `${req.method} ${req.originalUrl} -> ${res.statusCode}`, meta);
+      } else {
+        logger.info('HTTP', `${req.method} ${req.originalUrl} -> ${res.statusCode}`, meta);
+      }
+    });
+
+    next();
+  });
 
   app.use(
     helmet({
@@ -85,10 +128,28 @@ export function createApiApp() {
     });
   });
 
+  app.get('/api/health/live', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      status: 'alive',
+      service: 'utsava-api',
+    });
+  });
+
+  app.get('/api/health/ready', (_req, res) => {
+    const dbReady = isMongoConnected();
+    res.status(dbReady ? 200 : 503).json({
+      success: dbReady,
+      status: dbReady ? 'ready' : 'not_ready',
+      database: dbReady ? 'mongodb_connected' : 'mongodb_disconnected',
+    });
+  });
+
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/vendors', vendorRoutes);
-  app.get('/api/vendor-categories', listVendorCategories);
+  app.use('/api', marketplaceRoutes);
+  app.use('/api/reviews', reviewRoutes);
   app.use('/api', catalogRoutes);
   app.use('/api/packages', packageRoutes);
   app.use('/api/enquiries', enquiryRoutes);

@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { getWhatsAppConfig } from '../config/whatsapp.js';
 import { toWhatsAppRecipient } from '../utils/sanitize.js';
+import logger, { formatErrorDetails } from '../utils/logger.js';
 
 /**
  * Policy enforcement:
@@ -110,16 +111,23 @@ export async function sendWhatsAppMessage({ eventType, phone, otp, metadata = {}
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(10000),
       }
     );
 
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data?.messages?.[0]?.id) {
+      const errMsg = data?.error?.message || `WhatsApp API error (${response.status})`;
+      logger.warn('WHATSAPP', 'Meta WhatsApp API returned an error', {
+        eventType,
+        status: response.status,
+        error: errMsg,
+      });
       return {
         sent: false,
         status: 'FAILED',
         mode: 'whatsapp_api_error',
-        error: data?.error?.message || `WhatsApp API error (${response.status})`,
+        error: errMsg,
         providerMessageId: null,
       };
     }
@@ -132,6 +140,7 @@ export async function sendWhatsAppMessage({ eventType, phone, otp, metadata = {}
       error: null,
     };
   } catch (error) {
+    logger.error('WHATSAPP', 'Failed to reach Meta WhatsApp Cloud API', formatErrorDetails(error, { eventType }));
     return {
       sent: false,
       status: 'FAILED',

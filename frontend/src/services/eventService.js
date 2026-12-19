@@ -97,11 +97,44 @@ export const eventService = {
   },
 
   // Vendor Portal
+  applyAsVendor(payload) {
+    return apiRequest('/api/vendors/apply', { method: 'POST', body: payload });
+  },
   getMyVendorProfile() {
     return apiRequest('/api/vendors/me');
   },
   updateMyVendorProfile(payload) {
     return apiRequest('/api/vendors/me', { method: 'PATCH', body: payload });
+  },
+  getMyVendorListings() {
+    return apiRequest('/api/vendors/me/listings');
+  },
+  createVendorListing(payload) {
+    return apiRequest('/api/vendors/listings', { method: 'POST', body: payload });
+  },
+  updateVendorListing(id, payload) {
+    return apiRequest(`/api/vendors/listings/${id}`, { method: 'PATCH', body: payload });
+  },
+  deleteVendorListing(id) {
+    return apiRequest(`/api/vendors/listings/${id}`, { method: 'DELETE' });
+  },
+  getMyVendorPackages() {
+    return apiRequest('/api/vendors/me/packages');
+  },
+  createVendorPackage(payload) {
+    return apiRequest('/api/vendors/packages', { method: 'POST', body: payload });
+  },
+  updateVendorPackage(id, payload) {
+    return apiRequest(`/api/vendors/packages/${id}`, { method: 'PATCH', body: payload });
+  },
+  deleteVendorPackage(id) {
+    return apiRequest(`/api/vendors/packages/${id}`, { method: 'DELETE' });
+  },
+  updateMyFunctionMappings(payload) {
+    return apiRequest('/api/vendors/me/functions', { method: 'PUT', body: payload });
+  },
+  respondToVendorEnquiry(enquiryId, payload) {
+    return apiRequest(`/api/vendors/me/enquiries/${enquiryId}/respond`, { method: 'PATCH', body: payload });
   },
   createVendorService(payload) {
     return apiRequest('/api/vendors/services', { method: 'POST', body: payload });
@@ -131,9 +164,87 @@ export const eventService = {
     return apiRequest('/api/vendors/me/quotations', { method: 'POST', body: payload });
   },
 
+  // Reviews
+  checkReviewEligibility(vendorId) {
+    return apiRequest(`/api/reviews/eligibility/${encodeURIComponent(vendorId)}`);
+  },
+  submitVendorReview(payload) {
+    return apiRequest('/api/reviews', { method: 'POST', body: payload });
+  },
+  respondToReview(reviewId, comment) {
+    return apiRequest(`/api/reviews/${reviewId}/respond`, { method: 'PATCH', body: { comment } });
+  },
+  toggleHelpfulReview(reviewId) {
+    return apiRequest(`/api/reviews/${reviewId}/helpful`, { method: 'POST' });
+  },
+  reportReview(reviewId, reason) {
+    return apiRequest(`/api/reviews/${reviewId}/report`, { method: 'POST', body: { reason } });
+  },
+
   // Admin
   getAdminOverview() {
     return apiRequest('/api/admin/overview');
+  },
+  toggleVendorFeatured(id, isFeatured) {
+    return apiRequest(`/api/admin/vendors/${id}/feature`, { method: 'PATCH', body: { isFeatured } });
+  },
+  requestVendorInfo(id, message) {
+    return apiRequest(`/api/admin/vendors/${id}/request-info`, { method: 'POST', body: { message } });
+  },
+  getAdminCategories() {
+    return apiRequest('/api/admin/categories');
+  },
+  createAdminCategory(payload) {
+    return apiRequest('/api/admin/categories', { method: 'POST', body: payload });
+  },
+  updateAdminCategory(id, payload) {
+    return apiRequest(`/api/admin/categories/${id}`, { method: 'PATCH', body: payload });
+  },
+  deleteAdminCategory(id) {
+    return apiRequest(`/api/admin/categories/${id}`, { method: 'DELETE' });
+  },
+  getAdminWeddingFunctions() {
+    return apiRequest('/api/admin/wedding-functions');
+  },
+  updateAdminWeddingFunction(id, payload) {
+    return apiRequest(`/api/admin/wedding-functions/${id}`, { method: 'PATCH', body: payload });
+  },
+  getAdminListings(params = {}) {
+    const qs = new URLSearchParams(params).toString();
+    return apiRequest(`/api/admin/listings${qs ? `?${qs}` : ''}`);
+  },
+  moderateAdminListing(id, payload) {
+    return apiRequest(`/api/admin/listings/${id}/moderate`, { method: 'PATCH', body: payload });
+  },
+  getAdminCms() {
+    return apiRequest('/api/admin/cms');
+  },
+  createAdminBanner(payload) {
+    return apiRequest('/api/admin/cms/banners', { method: 'POST', body: payload });
+  },
+  updateAdminBanner(id, payload) {
+    return apiRequest(`/api/admin/cms/banners/${id}`, { method: 'PATCH', body: payload });
+  },
+  deleteAdminBanner(id) {
+    return apiRequest(`/api/admin/cms/banners/${id}`, { method: 'DELETE' });
+  },
+  updateAdminSection(sectionKey, payload) {
+    return apiRequest(`/api/admin/cms/sections/${encodeURIComponent(sectionKey)}`, { method: 'PATCH', body: payload });
+  },
+  createAdminCollection(payload) {
+    return apiRequest('/api/admin/cms/collections', { method: 'POST', body: payload });
+  },
+  updateAdminCollection(id, payload) {
+    return apiRequest(`/api/admin/cms/collections/${id}`, { method: 'PATCH', body: payload });
+  },
+  deleteAdminCollection(id) {
+    return apiRequest(`/api/admin/cms/collections/${id}`, { method: 'DELETE' });
+  },
+  createAdminLocation(payload) {
+    return apiRequest('/api/admin/cms/locations', { method: 'POST', body: payload });
+  },
+  moderateReview(id, status) {
+    return apiRequest(`/api/admin/reviews/${id}/status`, { method: 'PATCH', body: { status } });
   },
   approveVendor(id, adminNotes = '') {
     return apiRequest(`/api/admin/vendors/${id}/approve`, { method: 'PATCH', body: { adminNotes } });

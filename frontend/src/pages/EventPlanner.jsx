@@ -43,7 +43,11 @@ export default function EventPlanner() {
   const [errorMsg, setErrorMsg] = useState('');
 
   const [form, setForm] = useState({
-    city: searchParams.get('city') || selectedCity || 'Indore',
+    vendorId: searchParams.get('vendorId') || '',
+    vendorName: searchParams.get('vendorName') || '',
+    listingId: searchParams.get('listingId') || '',
+    weddingFunctionId: searchParams.get('weddingFunctionId') || '',
+    city: searchParams.get('city') || selectedCity || 'Orai',
     location: searchParams.get('venue') || '',
     eventType: searchParams.get('type') || 'Wedding',
     title: '',
@@ -151,6 +155,9 @@ export default function EventPlanner() {
           transportRequirements: form.transportRequirements,
         },
         selectedPackageId: form.selectedPackageId || undefined,
+        vendorId: form.vendorId || undefined,
+        listingId: form.listingId || undefined,
+        weddingFunctionId: form.weddingFunctionId || undefined,
         selectedServices: form.selectedServices,
         customBuilderConfig: form.customBuilderConfig || undefined,
         estimatedBudgetRange: form.estimatedBudgetRange,
@@ -219,6 +226,22 @@ export default function EventPlanner() {
         <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-medium text-[#171717]">
           Plan Your Celebration &amp; Request a Quotation
         </h1>
+        {form.vendorId && (
+          <div className="mt-3 inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#C9A66B]/60 text-xs">
+            <span className="font-semibold text-[#171717]">
+              Requesting Direct Quote from: {form.vendorName || 'Selected Vendor Partner'}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setForm((prev) => ({ ...prev, vendorId: '', vendorName: '', listingId: '' }))
+              }
+              className="text-[#C9A66B] font-medium hover:underline cursor-pointer"
+            >
+              Switch to General Enquiry
+            </button>
+          </div>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="mt-8 bg-[#FFFFFF] border border-[#E9E2D8] rounded-2xl p-6 sm:p-8 space-y-6">

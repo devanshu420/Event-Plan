@@ -3,6 +3,7 @@ import ResourceReservation from '../models/ResourceReservation.js';
 import VendorAvailability from '../models/VendorAvailability.js';
 import ApiError from '../utils/ApiError.js';
 import { withOptionalTransaction } from '../config/db.js';
+import logger, { formatErrorDetails } from '../utils/logger.js';
 
 function expandSlots(slot = 'FULL_DAY') {
   if (slot === 'MORNING') return ['MORNING'];
@@ -90,7 +91,9 @@ export async function reserveResourceAtomic({
     });
   } catch (error) {
     // Cleanup any partial slots if running on standalone MongoDB without replica set
-    await ResourceReservation.deleteMany({ reservationGroupId: groupId }).catch(() => {});
+    await ResourceReservation.deleteMany({ reservationGroupId: groupId }).catch((cleanupErr) => {
+      logger.warn('BOOKING', 'Failed to clean up partial reservations', formatErrorDetails(cleanupErr, { groupId }));
+    });
 
     if (error && error.code === 11000) {
       throw new ApiError(

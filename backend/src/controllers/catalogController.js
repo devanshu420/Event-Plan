@@ -7,6 +7,17 @@ import MediaAsset from '../models/MediaAsset.js';
 import SiteContent from '../models/SiteContent.js';
 import mongoose from 'mongoose';
 
+/**
+ * Controller: listVenues
+ * Route: GET /api/venues
+ * Method: GET
+ * Description: Lists active venues with search, capacity, amenity, price, and pagination filters.
+ * Access: Public
+ * Request Body: None
+ * URL Params: None
+ * Query Params: q, city, location, venueType, minCapacity, maxCapacity, indoorOutdoor, hasParking, hasRooms, hasPowerBackup, isAccessible, maxPrice, page, limit
+ * Response: 200 with venues array and pagination metadata.
+ */
 export async function listVenues(req, res, next) {
   try {
     const {
@@ -65,6 +76,17 @@ export async function listVenues(req, res, next) {
   }
 }
 
+/**
+ * Controller: getVenueById
+ * Route: GET /api/venues/:idOrSlug
+ * Method: GET
+ * Description: Fetches a single venue by MongoDB ObjectId or slug.
+ * Access: Public
+ * Request Body: None
+ * URL Params: idOrSlug
+ * Query Params: None
+ * Response: 200 with venue object (404 if not found).
+ */
 export async function getVenueById(req, res, next) {
   try {
     const { idOrSlug } = req.params;
@@ -79,8 +101,23 @@ export async function getVenueById(req, res, next) {
   }
 }
 
+/**
+ * Controller: createVenue
+ * Route: POST /api/venues
+ * Method: POST
+ * Description: Creates a new venue record in the catalog.
+ * Access: Admin
+ * Request Body: Venue schema fields
+ * URL Params: None
+ * Query Params: None
+ * Response: 201 with created venue object.
+ */
 export async function createVenue(req, res, next) {
   try {
+    const { name, city, location } = req.body || {};
+    if (!name || !city || !location) {
+      return next(new ApiError(400, 'Venue name, city, and location are required.'));
+    }
     const venue = await Venue.create(req.body);
     return res.status(201).json({ success: true, venue });
   } catch (error) {
@@ -88,6 +125,17 @@ export async function createVenue(req, res, next) {
   }
 }
 
+/**
+ * Controller: updateVenue
+ * Route: PATCH /api/venues/:id
+ * Method: PATCH
+ * Description: Updates an existing venue by ID.
+ * Access: Admin
+ * Request Body: Partial Venue schema fields
+ * URL Params: id
+ * Query Params: None
+ * Response: 200 with updated venue object (404 if not found).
+ */
 export async function updateVenue(req, res, next) {
   try {
     const venue = await Venue.findByIdAndUpdate(req.params.id, { $set: req.body }, { new: true });
@@ -98,6 +146,17 @@ export async function updateVenue(req, res, next) {
   }
 }
 
+/**
+ * Controller: listMenus
+ * Route: GET /api/menus
+ * Method: GET
+ * Description: Lists active catering menus filtered by cuisine, dietary tag, allergy handling, dish count, live counters, or search query.
+ * Access: Public
+ * Request Body: None
+ * URL Params: None
+ * Query Params: q, cuisineType, dietary, allergyHandling, minDishes, hasLiveCounters
+ * Response: 200 with menus array.
+ */
 export async function listMenus(req, res, next) {
   try {
     const { q = '', cuisineType = '', dietary = '', allergyHandling, minDishes, hasLiveCounters } = req.query;
@@ -119,8 +178,23 @@ export async function listMenus(req, res, next) {
   }
 }
 
+/**
+ * Controller: createMenu
+ * Route: POST /api/menus
+ * Method: POST
+ * Description: Creates a new catering menu in the catalog.
+ * Access: Admin
+ * Request Body: Menu schema fields
+ * URL Params: None
+ * Query Params: None
+ * Response: 201 with created menu object.
+ */
 export async function createMenu(req, res, next) {
   try {
+    const { name, cuisineType } = req.body || {};
+    if (!name || !cuisineType) {
+      return next(new ApiError(400, 'Menu name and cuisineType are required.'));
+    }
     const menu = await Menu.create(req.body);
     return res.status(201).json({ success: true, menu });
   } catch (error) {
@@ -128,6 +202,17 @@ export async function createMenu(req, res, next) {
   }
 }
 
+/**
+ * Controller: listPublicServices
+ * Route: GET /api/services
+ * Method: GET
+ * Description: Lists active services belonging to approved, active vendors with optional category, city, price, and search filters.
+ * Access: Public
+ * Request Body: None
+ * URL Params: None
+ * Query Params: q, category, city, maxPrice
+ * Response: 200 with enriched services array including vendor summary.
+ */
 export async function listPublicServices(req, res, next) {
   try {
     const { q = '', category = '', city = '', maxPrice } = req.query;
@@ -161,6 +246,17 @@ export async function listPublicServices(req, res, next) {
   }
 }
 
+/**
+ * Controller: listPublicMedia
+ * Route: GET /api/media
+ * Method: GET
+ * Description: Lists up to 80 public media assets filtered by optional category or assetType.
+ * Access: Public
+ * Request Body: None
+ * URL Params: None
+ * Query Params: category, assetType
+ * Response: 200 with assets array.
+ */
 export async function listPublicMedia(req, res, next) {
   try {
     const { category = '', assetType = '' } = req.query;
@@ -174,6 +270,17 @@ export async function listPublicMedia(req, res, next) {
   }
 }
 
+/**
+ * Controller: getPublicSiteContent
+ * Route: GET /api/site-content
+ * Method: GET
+ * Description: Retrieves the main public site content document (hero copy, banners, testimonials, featured cities).
+ * Access: Public
+ * Request Body: None
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with content object.
+ */
 export async function getPublicSiteContent(_req, res, next) {
   try {
     const content = await SiteContent.findOne({ key: 'main' });

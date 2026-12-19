@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 
+export const PAYMENT_STATUSES = ['PENDING', 'PAID', 'PARTIAL', 'FAILED', 'REFUNDED', 'WAIVED'];
+
 const paymentSchema = new mongoose.Schema(
   {
     eventId: {
@@ -45,7 +47,7 @@ const paymentSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['PENDING', 'PAID', 'PARTIAL', 'FAILED', 'REFUNDED', 'WAIVED'],
+      enum: PAYMENT_STATUSES,
       default: 'PENDING',
       index: true,
     },

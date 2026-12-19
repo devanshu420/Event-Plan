@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import OtpRecord from '../models/OtpRecord.js';
 import ApiError from '../utils/ApiError.js';
 import { getJwtSecret } from '../utils/generateToken.js';
+import logger from '../utils/logger.js';
 
 const OTP_TTL_MINUTES = 10;
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -70,6 +71,15 @@ export async function issueOtpRecord({
     lastSentAt: new Date(),
   });
 
+  logger.info('AUTH', 'OTP generated', {
+    purpose,
+    channel,
+    userId: userId ? String(userId) : undefined,
+    email: email ? email.toLowerCase() : undefined,
+    resendCount,
+    expiresAt: expiresAt.toISOString(),
+  });
+
   return { otp, record, expiresAt };
 }
 
@@ -113,6 +123,12 @@ export async function verifyOtpRecord({ phone = '', email = '', otp, purpose }) 
     }
     await record.save();
     const remaining = Math.max(0, record.maxAttempts - record.attemptCount);
+    logger.warn('AUTH', 'OTP verification failed: invalid code', {
+      purpose,
+      email: email ? email.toLowerCase() : undefined,
+      attemptCount: record.attemptCount,
+      remaining,
+    });
     throw new ApiError(
       400,
       remaining > 0
@@ -124,6 +140,12 @@ export async function verifyOtpRecord({ phone = '', email = '', otp, purpose }) 
   record.isUsed = true;
   record.usedAt = new Date();
   await record.save();
+
+  logger.info('AUTH', 'OTP verification successful', {
+    purpose,
+    userId: record.userId ? String(record.userId) : undefined,
+    email: email ? email.toLowerCase() : undefined,
+  });
 
   return record;
 }

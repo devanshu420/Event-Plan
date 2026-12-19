@@ -9,7 +9,20 @@ import {
   dispatchEmailNotification,
 } from '../services/notificationService.js';
 import { recordAuditLog } from '../services/auditService.js';
+import logger, { formatErrorDetails } from '../utils/logger.js';
+import { assertValidObjectId } from '../utils/validation.js';
 
+/**
+ * Controller: createQuotation
+ * Route: POST /api/quotations
+ * Method: POST
+ * Description: Creates a server-calculated quotation (v1) for an event and optionally notifies the customer and transitions the event to QUOTED.
+ * Access: Admin, Event Manager
+ * Request Body: eventId, title, items, platformFee, discount, taxes, taxRatePercent, additionalCharges, exclusions, termsAndConditions, validUntil, notes, sendToCustomer
+ * URL Params: None
+ * Query Params: None
+ * Response: 201 with created quotation object.
+ */
 export async function createQuotation(req, res, next) {
   try {
     const {
@@ -29,6 +42,7 @@ export async function createQuotation(req, res, next) {
     } = req.body || {};
 
     if (!eventId) return next(new ApiError(400, 'eventId is required.'));
+    assertValidObjectId(eventId, 'eventId');
     const event = await Event.findById(eventId);
     if (!event) return next(new ApiError(404, 'Event not found.'));
 
@@ -96,7 +110,10 @@ export async function createQuotation(req, res, next) {
             title: 'New Quotation Available',
             summary: `A quotation (${quotationNumber}) for ${event.eventName} is ready for your review.`,
           },
-        }).catch(() => {});
+          requestId: req.requestId,
+        }).catch((err) => {
+          logger.warn('EMAIL', 'Failed to send quotation email', formatErrorDetails(err, { quotationNumber, requestId: req.requestId }));
+        });
       }
       await createInAppNotification({
         userId: event.customerId,
@@ -124,6 +141,17 @@ export async function createQuotation(req, res, next) {
   }
 }
 
+/**
+ * Controller: listQuotations
+ * Route: GET /api/quotations
+ * Method: GET
+ * Description: Lists quotations for the authenticated customer, or all quotations (optionally filtered by eventId) for ADMIN/EVENT_MANAGER.
+ * Access: Private (Authenticated)
+ * Request Body: None
+ * URL Params: None
+ * Query Params: eventId (optional, staff only)
+ * Response: 200 with quotations array.
+ */
 export async function listQuotations(req, res, next) {
   try {
     const filter = {};
@@ -141,8 +169,20 @@ export async function listQuotations(req, res, next) {
   }
 }
 
+/**
+ * Controller: getQuotationById
+ * Route: GET /api/quotations/:id
+ * Method: GET
+ * Description: Retrieves a single quotation if owned by the requester or requested by ADMIN/EVENT_MANAGER.
+ * Access: Private (Owner, Admin, or Event Manager)
+ * Request Body: None
+ * URL Params: id
+ * Query Params: None
+ * Response: 200 with quotation object (403/404 otherwise).
+ */
 export async function getQuotationById(req, res, next) {
   try {
+    assertValidObjectId(req.params.id, 'quotation ID');
     const quotation = await Quotation.findById(req.params.id).populate(
       'eventId',
       'eventName eventType city bookingStatus'
@@ -161,8 +201,20 @@ export async function getQuotationById(req, res, next) {
   }
 }
 
+/**
+ * Controller: addQuotationVersion
+ * Route: POST /api/quotations/:id/versions
+ * Method: POST
+ * Description: Appends an immutable revised version to an existing quotation and notifies the customer.
+ * Access: Admin, Event Manager
+ * Request Body: title, items, platformFee, discount, taxes, taxRatePercent, additionalCharges, exclusions, termsAndConditions, validUntil, notes
+ * URL Params: id
+ * Query Params: None
+ * Response: 200 with updated quotation containing the new revision.
+ */
 export async function addQuotationVersion(req, res, next) {
   try {
+    assertValidObjectId(req.params.id, 'quotation ID');
     const quotation = await Quotation.findById(req.params.id);
     if (!quotation) return next(new ApiError(404, 'Quotation not found.'));
 
@@ -202,7 +254,10 @@ export async function addQuotationVersion(req, res, next) {
           title: 'Revised Quotation Available',
           summary: `Version ${nextVersionNumber} of quotation ${quotation.quotationNumber} has been shared.`,
         },
-      }).catch(() => {});
+        requestId: req.requestId,
+      }).catch((err) => {
+        logger.warn('EMAIL', 'Failed to send revised quotation email', formatErrorDetails(err, { quotationNumber: quotation.quotationNumber, requestId: req.requestId }));
+      });
     }
     await createInAppNotification({
       userId: quotation.customerId,
@@ -230,8 +285,20 @@ export async function addQuotationVersion(req, res, next) {
   }
 }
 
+/**
+ * Controller: approveQuotation
+ * Route: POST /api/quotations/:id/approve
+ * Method: POST
+ * Description: Locks and approves the active quotation version and moves the parent event to PENDING_CONFIRMATION.
+ * Access: Private (Owning Customer or Admin)
+ * Request Body: comment (optional)
+ * URL Params: id
+ * Query Params: None
+ * Response: 200 with approved quotation and updated event.
+ */
 export async function approveQuotation(req, res, next) {
   try {
+    assertValidObjectId(req.params.id, 'quotation ID');
     const quotation = await Quotation.findById(req.params.id);
     if (!quotation) return next(new ApiError(404, 'Quotation not found.'));
 
@@ -241,6 +308,9 @@ export async function approveQuotation(req, res, next) {
 
     if (quotation.status === 'APPROVED') {
       return next(new ApiError(400, 'This quotation version has already been approved.'));
+    }
+    if (quotation.status === 'REJECTED') {
+      return next(new ApiError(400, 'A rejected quotation cannot be approved until a new revision is issued.'));
     }
 
     const activeVersion = quotation.versions.find(
@@ -296,8 +366,20 @@ export async function approveQuotation(req, res, next) {
   }
 }
 
+/**
+ * Controller: rejectQuotation
+ * Route: POST /api/quotations/:id/reject
+ * Method: POST
+ * Description: Records a customer rejection or revision request on a quotation.
+ * Access: Private (Owning Customer or Admin)
+ * Request Body: decision ('REJECTED' | 'REVISION_REQUESTED'), comment (optional)
+ * URL Params: id
+ * Query Params: None
+ * Response: 200 with updated quotation object.
+ */
 export async function rejectQuotation(req, res, next) {
   try {
+    assertValidObjectId(req.params.id, 'quotation ID');
     const quotation = await Quotation.findById(req.params.id);
     if (!quotation) return next(new ApiError(404, 'Quotation not found.'));
 

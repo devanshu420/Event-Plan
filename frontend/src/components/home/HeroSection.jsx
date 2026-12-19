@@ -6,7 +6,7 @@ import { useApp } from '../../context/AppContext';
 import { getOptimizedImageUrl } from '../../utils/imagekit';
 import Button from '../common/Button';
 
-export default function HeroSection() {
+export default function HeroSection({ banner = null, siteContent = null }) {
   const containerRef = useRef(null);
   const { setSearchOpen, selectedCity } = useApp();
 
@@ -28,7 +28,14 @@ export default function HeroSection() {
     return () => ctx.revert();
   }, []);
 
-  const heroSrc = getOptimizedImageUrl(MEDIA.heroWedding, { width: 1600, quality: 82 });
+  const heroImage = banner?.imageUrl || MEDIA.heroWedding;
+  const heroSrc = getOptimizedImageUrl(heroImage, { width: 1600, quality: 82 });
+  const headline = banner?.title || siteContent?.heroHeadline || 'Make Every Celebration Unforgettable.';
+  const subheading =
+    banner?.subtitle ||
+    siteContent?.heroSubheading ||
+    'Plan weddings, family celebrations, and special events with the right venues, vendors, services, and expert coordination — all in one place.';
+  const kicker = banner?.kicker || `${selectedCity} & Expanding Cities · Event & Wedding Platform`;
 
   return (
     <section
@@ -38,7 +45,7 @@ export default function HeroSection() {
       <div className="relative rounded-2xl overflow-hidden bg-[#171717] min-h-[420px] sm:min-h-[540px] lg:min-h-[580px] flex items-end shadow-sm">
         <img
           src={heroSrc}
-          alt="Candlelit heritage courtyard wedding mandap"
+          alt={headline}
           loading="eager"
           fetchPriority="high"
           decoding="async"
@@ -52,26 +59,26 @@ export default function HeroSection() {
         <div className="relative z-10 w-full p-5 sm:p-10 lg:p-14 flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8">
           <div className="max-w-2xl">
             <p className="hero-stagger text-[11px] sm:text-xs font-medium tracking-wide text-[#C9A66B] mb-2 sm:mb-3">
-              {selectedCity} &amp; Expanding Cities · Event &amp; Wedding Platform
+              {kicker}
             </p>
             <h1
               className="hero-stagger font-serif font-medium text-[#FFFFFF] leading-[1.08] tracking-tight"
               style={{ fontSize: 'clamp(1.85rem, 1.15rem + 3vw, 3.4rem)' }}
             >
-              Make Every Celebration Unforgettable.
+              {headline}
             </h1>
             <p className="hero-stagger mt-3 sm:mt-4 text-xs sm:text-base text-[#FFFFFF]/85 leading-relaxed max-w-xl">
-              Plan weddings, family celebrations, and special events with the right venues, vendors, services, and expert coordination — all in one place.
+              {subheading}
             </p>
 
             <div className="hero-stagger mt-5 sm:mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
-              <Button to="/plan" variant="light" size="lg" className="w-full sm:w-auto justify-center">
-                <span>Get a Quote / Start Planning</span>
+              <Button to={banner?.ctaLink || '/plan'} variant="light" size="lg" className="w-full sm:w-auto justify-center">
+                <span>{banner?.ctaLabel || 'Get a Quote / Start Planning'}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Button>
               <div className="grid grid-cols-2 sm:flex gap-2.5 sm:gap-3">
-                <Button to="/packages" variant="lightOutline" size="md" className="justify-center">
-                  Packages
+                <Button to={banner?.secondaryCtaLink || '/packages'} variant="lightOutline" size="md" className="justify-center">
+                  {banner?.secondaryCtaLabel || 'Packages'}
                 </Button>
                 <button
                   type="button"
@@ -86,7 +93,7 @@ export default function HeroSection() {
           </div>
 
           <div className="hero-stagger hidden lg:block max-w-xs border-t border-[#FFFFFF]/20 pt-4 text-xs text-[#FFFFFF]/80 leading-relaxed space-y-2">
-            <p>Connecting customers with venues, caterers, decorators, tent providers, waiters, photographers, makeup artists, and fleet partners.</p>
+            <p>Connecting customers with verified venues, caterers, decorators, lighting, photography, and wedding planners across Orai, Konch, Jalaun, and Ait.</p>
           </div>
         </div>
       </div>

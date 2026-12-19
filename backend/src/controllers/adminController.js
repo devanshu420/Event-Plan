@@ -19,7 +19,19 @@ import {
 } from '../services/notificationService.js';
 import { recordAuditLog } from '../services/auditService.js';
 import { retryFailedEmailNotifications } from '../jobs/notificationRetryJob.js';
+import logger, { formatErrorDetails } from '../utils/logger.js';
 
+/**
+ * Controller: getAdminOverview
+ * Route: GET /api/admin/overview
+ * Method: GET
+ * Description: Aggregates platform counts, financial metrics, users, vendors, enquiries, events, quotations, payments, expenses, categories, and audit logs for the admin dashboard.
+ * Access: Admin
+ * Request Body: None
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with summary metrics and resource collections.
+ */
 export async function getAdminOverview(_req, res, next) {
   try {
     const [
@@ -103,6 +115,17 @@ export async function getAdminOverview(_req, res, next) {
   }
 }
 
+/**
+ * Controller: listAdminVendors
+ * Route: GET /api/admin/vendors
+ * Method: GET
+ * Description: Lists all vendors with optional filters for approvalStatus, operationalStatus, and vendorType.
+ * Access: Admin
+ * Request Body: None
+ * URL Params: None
+ * Query Params: approvalStatus, operationalStatus, vendorType (optional)
+ * Response: 200 with vendors array.
+ */
 export async function listAdminVendors(req, res, next) {
   try {
     const { approvalStatus, operationalStatus, vendorType } = req.query;
@@ -125,6 +148,17 @@ export async function listAdminVendors(req, res, next) {
   }
 }
 
+/**
+ * Controller: listPendingVendors
+ * Route: GET /api/admin/vendors/pending
+ * Method: GET
+ * Description: Lists vendors currently in PENDING_APPROVAL or UNDER_REVIEW status ordered oldest first.
+ * Access: Admin
+ * Request Body: None
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with pending vendors array.
+ */
 export async function listPendingVendors(_req, res, next) {
   try {
     const vendors = await Vendor.find({
@@ -138,6 +172,17 @@ export async function listPendingVendors(_req, res, next) {
   }
 }
 
+/**
+ * Controller: getAdminVendorById
+ * Route: GET /api/admin/vendors/:id
+ * Method: GET
+ * Description: Retrieves full vendor profile details including owner account fields for admin review.
+ * Access: Admin
+ * Request Body: None
+ * URL Params: id (vendor ID)
+ * Query Params: None
+ * Response: 200 with vendor object (404 if not found).
+ */
 export async function getAdminVendorById(req, res, next) {
   try {
     const vendor = await Vendor.findById(req.params.id).populate(
@@ -153,7 +198,7 @@ export async function getAdminVendorById(req, res, next) {
   }
 }
 
-async function notifyVendorStatus(vendor, statusLabel, reason = '') {
+async function notifyVendorStatus(vendor, statusLabel, reason = '', requestId = null) {
   const user = await User.findById(vendor.userId);
   if (!user) return;
   if (user.email) {
@@ -168,7 +213,10 @@ async function notifyVendorStatus(vendor, statusLabel, reason = '') {
         status: statusLabel,
         reason,
       },
-    }).catch(() => {});
+      requestId,
+    }).catch((err) => {
+      logger.warn('EMAIL', 'Failed to send vendor status update email', formatErrorDetails(err, { vendorId: String(vendor._id), statusLabel, requestId }));
+    });
   }
   await createInAppNotification({
     userId: user._id,
@@ -178,6 +226,17 @@ async function notifyVendorStatus(vendor, statusLabel, reason = '') {
   });
 }
 
+/**
+ * Controller: approveVendor
+ * Route: PATCH /api/admin/vendors/:id/approve
+ * Method: PATCH
+ * Description: Approves and activates a vendor profile for public discovery, logs the action, and notifies the vendor.
+ * Access: Admin
+ * Request Body: adminNotes (optional)
+ * URL Params: id (vendor ID)
+ * Query Params: None
+ * Response: 200 with updated approved vendor object.
+ */
 export async function approveVendor(req, res, next) {
   try {
     const vendor = await Vendor.findById(req.params.id);
@@ -185,6 +244,7 @@ export async function approveVendor(req, res, next) {
 
     vendor.approvalStatus = 'APPROVED';
     vendor.operationalStatus = 'ACTIVE';
+    vendor.status = 'approved';
     vendor.isVerified = true;
     vendor.approvedBy = req.user.id;
     vendor.approvedAt = new Date();
@@ -194,7 +254,8 @@ export async function approveVendor(req, res, next) {
     }
     await vendor.save();
 
-    await notifyVendorStatus(vendor, 'APPROVED & ACTIVE', vendor.adminNotes);
+    await notifyVendorStatus(vendor, 'APPROVED & ACTIVE', vendor.adminNotes, req.requestId);
+    logger.info('ADMIN', 'Vendor approved', { vendorId: String(vendor._id), businessName: vendor.businessName, requestId: req.requestId });
     await recordAuditLog({
       req,
       action: 'VENDOR_APPROVED',
@@ -213,6 +274,17 @@ export async function approveVendor(req, res, next) {
   }
 }
 
+/**
+ * Controller: rejectVendor
+ * Route: PATCH /api/admin/vendors/:id/reject
+ * Method: PATCH
+ * Description: Marks a vendor application as REJECTED with a reason, logs the action, and notifies the vendor.
+ * Access: Admin
+ * Request Body: rejectionReason (optional)
+ * URL Params: id (vendor ID)
+ * Query Params: None
+ * Response: 200 with updated rejected vendor object.
+ */
 export async function rejectVendor(req, res, next) {
   try {
     const { rejectionReason = 'Application did not meet onboarding requirements.' } = req.body || {};
@@ -220,11 +292,13 @@ export async function rejectVendor(req, res, next) {
     if (!vendor) return next(new ApiError(404, 'Vendor not found.'));
 
     vendor.approvalStatus = 'REJECTED';
+    vendor.status = 'rejected';
     vendor.isVerified = false;
     vendor.rejectionReason = String(rejectionReason).slice(0, 1000);
     await vendor.save();
 
-    await notifyVendorStatus(vendor, 'REJECTED', vendor.rejectionReason);
+    await notifyVendorStatus(vendor, 'REJECTED', vendor.rejectionReason, req.requestId);
+    logger.info('ADMIN', 'Vendor rejected', { vendorId: String(vendor._id), requestId: req.requestId });
     await recordAuditLog({
       req,
       action: 'VENDOR_REJECTED',
@@ -243,11 +317,23 @@ export async function rejectVendor(req, res, next) {
   }
 }
 
+/**
+ * Controller: markVendorUnderReview
+ * Route: PATCH /api/admin/vendors/:id/review
+ * Method: PATCH
+ * Description: Moves a vendor application to UNDER_REVIEW status with optional admin notes.
+ * Access: Admin
+ * Request Body: adminNotes (optional)
+ * URL Params: id (vendor ID)
+ * Query Params: None
+ * Response: 200 with updated vendor object.
+ */
 export async function markVendorUnderReview(req, res, next) {
   try {
     const vendor = await Vendor.findById(req.params.id);
     if (!vendor) return next(new ApiError(404, 'Vendor not found.'));
     vendor.approvalStatus = 'UNDER_REVIEW';
+    vendor.status = 'under_review';
     if (req.body?.adminNotes) vendor.adminNotes = String(req.body.adminNotes).slice(0, 2000);
     await vendor.save();
     return res.status(200).json({ success: true, message: 'Vendor marked under review.', vendor });
@@ -256,16 +342,29 @@ export async function markVendorUnderReview(req, res, next) {
   }
 }
 
+/**
+ * Controller: suspendVendor
+ * Route: PATCH /api/admin/vendors/:id/suspend
+ * Method: PATCH
+ * Description: Suspends a vendor from public listings, records an audit log, and notifies the vendor.
+ * Access: Admin
+ * Request Body: reason (optional)
+ * URL Params: id (vendor ID)
+ * Query Params: None
+ * Response: 200 with suspended vendor object.
+ */
 export async function suspendVendor(req, res, next) {
   try {
     const vendor = await Vendor.findById(req.params.id);
     if (!vendor) return next(new ApiError(404, 'Vendor not found.'));
     vendor.operationalStatus = 'SUSPENDED';
+    vendor.status = 'suspended';
     vendor.suspendedAt = new Date();
     if (req.body?.reason) vendor.adminNotes = String(req.body.reason).slice(0, 2000);
     await vendor.save();
 
-    await notifyVendorStatus(vendor, 'SUSPENDED', req.body?.reason || '');
+    await notifyVendorStatus(vendor, 'SUSPENDED', req.body?.reason || '', req.requestId);
+    logger.info('ADMIN', 'Vendor suspended', { vendorId: String(vendor._id), requestId: req.requestId });
     await recordAuditLog({
       req,
       action: 'VENDOR_SUSPENDED',
@@ -283,6 +382,17 @@ export async function suspendVendor(req, res, next) {
   }
 }
 
+/**
+ * Controller: activateVendor
+ * Route: PATCH /api/admin/vendors/:id/activate
+ * Method: PATCH
+ * Description: Reactivates a previously approved vendor into ACTIVE operational status and notifies the vendor.
+ * Access: Admin
+ * Request Body: None
+ * URL Params: id (vendor ID)
+ * Query Params: None
+ * Response: 200 with reactivated vendor object.
+ */
 export async function activateVendor(req, res, next) {
   try {
     const vendor = await Vendor.findById(req.params.id);
@@ -291,10 +401,12 @@ export async function activateVendor(req, res, next) {
       return next(new ApiError(400, 'Approve the vendor before activating operations.'));
     }
     vendor.operationalStatus = 'ACTIVE';
+    vendor.status = 'approved';
     vendor.suspendedAt = null;
     await vendor.save();
 
-    await notifyVendorStatus(vendor, 'ACTIVE');
+    await notifyVendorStatus(vendor, 'ACTIVE', '', req.requestId);
+    logger.info('ADMIN', 'Vendor activated', { vendorId: String(vendor._id), requestId: req.requestId });
     await recordAuditLog({
       req,
       action: 'VENDOR_ACTIVATED',
@@ -312,6 +424,17 @@ export async function activateVendor(req, res, next) {
   }
 }
 
+/**
+ * Controller: adminUpdateVendor
+ * Route: PATCH /api/admin/vendors/:id
+ * Method: PATCH
+ * Description: Updates vendor classification, notes, or price-verification flag as an Admin.
+ * Access: Admin
+ * Request Body: vendorType, additionalCategories, adminNotes, isPriceVerified (all optional)
+ * URL Params: id (vendor ID)
+ * Query Params: None
+ * Response: 200 with updated vendor object.
+ */
 export async function adminUpdateVendor(req, res, next) {
   try {
     const vendor = await Vendor.findById(req.params.id);
@@ -332,6 +455,17 @@ export async function adminUpdateVendor(req, res, next) {
   }
 }
 
+/**
+ * Controller: updateUserRole
+ * Route: PATCH /api/admin/users/:id/role
+ * Method: PATCH
+ * Description: Changes a user's platform role while preventing removal of the last remaining ADMIN account.
+ * Access: Admin
+ * Request Body: role (CUSTOMER, VENDOR, EVENT_MANAGER, ADMIN)
+ * URL Params: id (user ID)
+ * Query Params: None
+ * Response: 200 with updated user object.
+ */
 export async function updateUserRole(req, res, next) {
   try {
     const { id } = req.params;
@@ -372,6 +506,17 @@ export async function updateUserRole(req, res, next) {
   }
 }
 
+/**
+ * Controller: updateUserAccountStatus
+ * Route: PATCH /api/admin/users/:id/status
+ * Method: PATCH
+ * Description: Updates a user's accountStatus (preventing admins from suspending their own account).
+ * Access: Admin
+ * Request Body: accountStatus
+ * URL Params: id (user ID)
+ * Query Params: None
+ * Response: 200 with updated user object.
+ */
 export async function updateUserAccountStatus(req, res, next) {
   try {
     const { id } = req.params;
@@ -400,6 +545,17 @@ export async function updateUserAccountStatus(req, res, next) {
   }
 }
 
+/**
+ * Controller: listAuditLogs
+ * Route: GET /api/admin/audit-logs
+ * Method: GET
+ * Description: Returns the 150 most recent audit logs populated with actor summary fields.
+ * Access: Admin
+ * Request Body: None
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with logs array.
+ */
 export async function listAuditLogs(_req, res, next) {
   try {
     const logs = await AuditLog.find()
@@ -412,6 +568,17 @@ export async function listAuditLogs(_req, res, next) {
   }
 }
 
+/**
+ * Controller: listNotificationLogs
+ * Route: GET /api/admin/notifications
+ * Method: GET
+ * Description: Returns the 150 most recent email, WhatsApp, and in-app notification logs for monitoring delivery.
+ * Access: Admin
+ * Request Body: None
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with notifications array.
+ */
 export async function listNotificationLogs(_req, res, next) {
   try {
     const notifications = await Notification.find().sort({ createdAt: -1 }).limit(150);
@@ -421,6 +588,17 @@ export async function listNotificationLogs(_req, res, next) {
   }
 }
 
+/**
+ * Controller: retryNotifications
+ * Route: POST /api/admin/notifications/retry
+ * Method: POST
+ * Description: Triggers a manual retry pass for failed non-OTP email notifications.
+ * Access: Admin
+ * Request Body: None
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with { retried, succeeded } summary.
+ */
 export async function retryNotifications(_req, res, next) {
   try {
     const summary = await retryFailedEmailNotifications();
@@ -430,6 +608,17 @@ export async function retryNotifications(_req, res, next) {
   }
 }
 
+/**
+ * Controller: getSiteContent
+ * Route: GET /api/admin/site-content
+ * Method: GET
+ * Description: Fetches the main SiteContent configuration document for admin editing.
+ * Access: Admin
+ * Request Body: None
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with content object.
+ */
 export async function getSiteContent(_req, res, next) {
   try {
     const content = await SiteContent.findOne({ key: 'main' });
@@ -439,6 +628,17 @@ export async function getSiteContent(_req, res, next) {
   }
 }
 
+/**
+ * Controller: updateSiteContent
+ * Route: PATCH /api/admin/site-content
+ * Method: PATCH
+ * Description: Upserts the main SiteContent document (hero copy, announcement banner, featured cities, testimonials).
+ * Access: Admin
+ * Request Body: heroHeadline, heroSubheading, announcementBanner, featuredCities, testimonials (all optional)
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with updated content object.
+ */
 export async function updateSiteContent(req, res, next) {
   try {
     const { heroHeadline, heroSubheading, announcementBanner, featuredCities, testimonials } =

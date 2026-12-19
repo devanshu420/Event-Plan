@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { TRENDING_EVENTS } from '../../data/events';
 import SectionHeading from '../common/SectionHeading';
 import EventCard from '../common/EventCard';
 
@@ -14,22 +13,41 @@ const FILTER_TABS = [
   'Corporate Events',
 ];
 
-export default function TrendingEvents() {
+export default function TrendingEvents({ items = [], sectionConfig = null }) {
   const [activeFilter, setActiveFilter] = useState('All');
+
+  if (!items || items.length === 0) return null;
+
+  const normalized = items.map((ev) => ({
+    id: ev.slug || ev.id || ev._id,
+    title: ev.title,
+    category: ev.category || 'Weddings',
+    categorySlug: ev.categorySlug || 'weddings',
+    description: ev.subtitle || ev.description || '',
+    location: ev.location || 'Orai, Jalaun, Uttar Pradesh',
+    image: ev.imageUrl || ev.image,
+    guestRange: ev.guestRange || '',
+  }));
 
   const filtered =
     activeFilter === 'All'
-      ? TRENDING_EVENTS
-      : TRENDING_EVENTS.filter((item) => item.category === activeFilter);
+      ? normalized
+      : normalized.filter((item) => item.category === activeFilter);
+
+  const maxMobile = sectionConfig?.maxMobileItems || 4;
+  const maxDesktop = sectionConfig?.maxDesktopItems || 8;
 
   return (
     <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-14 reveal-section">
       <SectionHeading
-        kicker="Visual Discovery Feed"
-        title="Trending Event Inspiration"
-        subtitle="Save looks that resonate with your celebration style — our Orai planners turn saved ideas into customised proposals."
-        actionLabel="View All Events"
-        actionTo="/explore?tab=events"
+        kicker={sectionConfig?.kicker || 'Visual Discovery Feed'}
+        title={sectionConfig?.title || 'Trending Event Inspiration'}
+        subtitle={
+          sectionConfig?.subtitle ||
+          'Save looks that resonate with your celebration style — our Orai planners turn saved ideas into customised proposals.'
+        }
+        actionLabel={sectionConfig?.actionLabel || 'View All Events'}
+        actionTo={sectionConfig?.actionTo || '/explore?tab=events'}
       />
 
       <div
@@ -58,23 +76,22 @@ export default function TrendingEvents() {
         })}
       </div>
 
-      {/* Mobile: 2 columns, 4 items initially. Desktop: 4 columns, all items */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-stretch">
-        {filtered.map((event, idx) => (
+        {filtered.slice(0, maxDesktop).map((event, idx) => (
           <EventCard
             key={event.id}
             event={event}
-            className={idx >= 4 ? 'hidden md:flex' : ''}
+            className={idx >= maxMobile ? 'hidden md:flex' : ''}
           />
         ))}
       </div>
 
       <div className="mt-5 sm:hidden">
         <Link
-          to="/explore?tab=events"
+          to={sectionConfig?.actionTo || '/explore?tab=events'}
           className="w-full min-h-[44px] rounded-xl border border-[#EAE2D5] bg-[#FFFFFF] text-xs font-semibold text-[#171717] inline-flex items-center justify-center gap-2 hover:border-[#C9A66B] transition-colors"
         >
-          <span>View All Events</span>
+          <span>{sectionConfig?.actionLabel || 'View All Events'}</span>
           <ArrowRight className="w-4 h-4 text-[#C9A66B]" aria-hidden="true" />
         </Link>
       </div>

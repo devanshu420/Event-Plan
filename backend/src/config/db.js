@@ -1,33 +1,109 @@
+import dns from 'dns';
 import mongoose from 'mongoose';
+import logger, { formatErrorDetails } from '../utils/logger.js';
+
+try {
+  dns.setDefaultResultOrder('ipv4first');
+} catch {
+  // Ignore on runtimes where setDefaultResultOrder is unsupported
+}
 
 let mongoConnected = false;
+let listenersAttached = false;
+
+const TRANSIENT_CONNECT_CODES = new Set(['EREFUSED', 'EAI_AGAIN', 'ETIMEOUT', 'ENOTFOUND', 'ECONNREFUSED']);
+
+function attachConnectionListeners() {
+  if (listenersAttached) return;
+  listenersAttached = true;
+
+  mongoose.connection.on('disconnected', () => {
+    mongoConnected = false;
+    logger.warn('DATABASE', 'MongoDB disconnected.');
+  });
+
+  mongoose.connection.on('reconnected', () => {
+    mongoConnected = true;
+    logger.info('DATABASE', 'MongoDB connection re-established.', {
+      host: mongoose.connection.host,
+      db: mongoose.connection.name,
+    });
+  });
+
+  mongoose.connection.on('error', (error) => {
+    logger.error('DATABASE', 'MongoDB connection error.', formatErrorDetails(error));
+  });
+}
 
 export function isMongoConnected() {
   return mongoConnected && mongoose.connection.readyState === 1;
 }
 
-export async function connectDB(customUri) {
+export async function connectDB(customUri, { maxRetries = 2, retryDelayMs = 1000 } = {}) {
   const uri = (customUri || process.env.MONGODB_URI || '').trim();
   if (!uri) {
+    logger.error('DATABASE', 'MongoDB connection failed: MONGODB_URI is missing.');
     throw new Error(
       'MONGODB_URI is required. MongoDB is the exclusive database for this platform.'
     );
   }
 
   mongoose.set('strictQuery', true);
+  attachConnectionListeners();
 
-  await mongoose.connect(uri, {
-    serverSelectionTimeoutMS: 6000,
-  });
+  let lastError = null;
+  for (let attempt = 1; attempt <= maxRetries + 1; attempt += 1) {
+    try {
+      await mongoose.connect(uri, {
+        serverSelectionTimeoutMS: 6000,
+        socketTimeoutMS: 20000,
+      });
 
-  mongoConnected = true;
-  console.log(`[DB] Connected to MongoDB: ${mongoose.connection.host}/${mongoose.connection.name}`);
-  return mongoose.connection;
+      mongoConnected = true;
+      logger.info(
+        'DATABASE',
+        `MongoDB connection established: ${mongoose.connection.host}/${mongoose.connection.name}`
+      );
+      return mongoose.connection;
+    } catch (error) {
+      lastError = error;
+      mongoConnected = false;
+      const isTransient =
+        TRANSIENT_CONNECT_CODES.has(error?.code) ||
+        error?.name === 'MongoServerSelectionError' ||
+        error?.name === 'MongoNetworkError';
+
+      if (attempt <= maxRetries && isTransient) {
+        const waitMs = retryDelayMs * attempt;
+        logger.warn('DATABASE', `MongoDB connection attempt ${attempt} failed; retrying in ${waitMs}ms...`, {
+          code: error?.code,
+          syscall: error?.syscall,
+          message: error?.message,
+        });
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+        continue;
+      }
+
+      const hint =
+        error?.syscall === 'querySrv'
+          ? 'DNS SRV lookup failed (check internet/DNS resolver or use a standard non-SRV MongoDB URI for offline/local dev).'
+          : undefined;
+      logger.error(
+        'DATABASE',
+        'MongoDB connection failed.',
+        formatErrorDetails(error, { attempt, hint })
+      );
+      throw error;
+    }
+  }
+
+  throw lastError;
 }
 
 export async function disconnectDB() {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
+    logger.info('DATABASE', 'MongoDB connection closed cleanly.');
   }
   mongoConnected = false;
 }

@@ -1,12 +1,19 @@
 import Notification from '../models/Notification.js';
 import { sendTemplatedEmail } from '../services/emailService.js';
+import logger from '../utils/logger.js';
+
+// Security: OTP and password-reset emails must never be replayed automatically from stored logs
+const NON_RETRYABLE_TEMPLATES = new Set([
+  'EMAIL_VERIFICATION',
+  'FORGOT_PASSWORD_EMAIL',
+]);
 
 export async function retryFailedEmailNotifications(maxRetries = 3) {
   const candidates = await Notification.find({
     channel: 'EMAIL',
     status: 'FAILED',
     retryCount: { $lt: maxRetries },
-    'metadata.templateType': { $exists: true },
+    'metadata.templateType': { $exists: true, $nin: Array.from(NON_RETRYABLE_TEMPLATES) },
   })
     .sort({ createdAt: 1 })
     .limit(20);
@@ -34,6 +41,11 @@ export async function retryFailedEmailNotifications(maxRetries = 3) {
     }
     await item.save();
   }
+
+  logger.info('EMAIL', 'Retry job completed for failed email notifications', {
+    retried,
+    succeeded,
+  });
 
   return { retried, succeeded };
 }

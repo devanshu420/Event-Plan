@@ -2,6 +2,7 @@ import Notification from '../models/Notification.js';
 import ApiError from '../utils/ApiError.js';
 import { getWhatsAppConfig } from '../config/whatsapp.js';
 import { verifyWhatsAppWebhookSignature } from '../services/whatsappService.js';
+import logger from '../utils/logger.js';
 
 function resolveNotificationLink(n, role = 'CUSTOMER') {
   if (n?.metadata?.link) return n.metadata.link;
@@ -20,6 +21,17 @@ function resolveNotificationLink(n, role = 'CUSTOMER') {
   return '/my-events';
 }
 
+/**
+ * Controller: getMyNotifications
+ * Route: GET /api/notifications/me
+ * Method: GET
+ * Description: Fetches the authenticated user's recent IN_APP and EMAIL notifications with resolved deep links and unread count.
+ * Access: Private (Authenticated)
+ * Request Body: None
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with notifications array and unreadCount.
+ */
 export async function getMyNotifications(req, res, next) {
   try {
     const filter = {
@@ -46,6 +58,17 @@ export async function getMyNotifications(req, res, next) {
   }
 }
 
+/**
+ * Controller: markNotificationRead
+ * Route: PATCH /api/notifications/:id/read
+ * Method: PATCH
+ * Description: Marks a single notification owned by the authenticated user as read.
+ * Access: Private (Authenticated)
+ * Request Body: None
+ * URL Params: id
+ * Query Params: None
+ * Response: 200 with updated notification object (404 if not found).
+ */
 export async function markNotificationRead(req, res, next) {
   try {
     const notification = await Notification.findOne({
@@ -66,6 +89,17 @@ export async function markNotificationRead(req, res, next) {
   }
 }
 
+/**
+ * Controller: markAllNotificationsRead
+ * Route: PATCH /api/notifications/read-all
+ * Method: PATCH
+ * Description: Marks all unread IN_APP and EMAIL notifications for the authenticated user as read.
+ * Access: Private (Authenticated)
+ * Request Body: None
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with confirmation message and unreadCount: 0.
+ */
 export async function markAllNotificationsRead(req, res, next) {
   try {
     const now = new Date();
@@ -96,6 +130,17 @@ export async function markAllNotificationsRead(req, res, next) {
   }
 }
 
+/**
+ * Controller: verifyWhatsAppWebhook
+ * Route: GET /api/notifications/whatsapp/webhook
+ * Method: GET
+ * Description: Completes Meta WhatsApp webhook subscription verification challenge.
+ * Access: Public (verified via hub.verify_token)
+ * Request Body: None
+ * URL Params: None
+ * Query Params: hub.mode, hub.verify_token, hub.challenge
+ * Response: 200 with challenge string (403 if verification token mismatches).
+ */
 export function verifyWhatsAppWebhook(req, res) {
   const cfg = getWhatsAppConfig();
   const mode = req.query['hub.mode'];
@@ -108,12 +153,24 @@ export function verifyWhatsAppWebhook(req, res) {
   return res.status(403).json({ success: false, message: 'Webhook verification failed.' });
 }
 
+/**
+ * Controller: handleWhatsAppWebhook
+ * Route: POST /api/notifications/whatsapp/webhook
+ * Method: POST
+ * Description: Processes signed Meta WhatsApp delivery status webhook events and updates Notification statuses.
+ * Access: Public (verified via X-Hub-Signature-256 HMAC)
+ * Request Body: Meta webhook entry/changes/statuses payload
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with { received: true } (403 on invalid signature).
+ */
 export async function handleWhatsAppWebhook(req, res, next) {
   try {
     const signature = req.headers['x-hub-signature-256'];
     const rawBody = req.rawBody || Buffer.from(JSON.stringify(req.body || {}));
 
     if (!verifyWhatsAppWebhookSignature(rawBody, signature)) {
+      logger.warn('WHATSAPP', 'Rejected webhook with invalid signature', { requestId: req.requestId });
       return next(new ApiError(403, 'Invalid WhatsApp webhook signature.'));
     }
 

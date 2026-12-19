@@ -14,6 +14,11 @@ import OtpRecord from '../src/models/OtpRecord.js';
 import EmailVerificationToken from '../src/models/EmailVerificationToken.js';
 import Notification from '../src/models/Notification.js';
 import MediaAsset from '../src/models/MediaAsset.js';
+import Event from '../src/models/Event.js';
+import VendorCategory from '../src/models/VendorCategory.js';
+import WeddingFunction from '../src/models/WeddingFunction.js';
+import VendorListing from '../src/models/VendorListing.js';
+import Review from '../src/models/Review.js';
 import { sendWhatsAppMessage } from '../src/services/whatsappService.js';
 
 let mongod;
@@ -92,18 +97,28 @@ test('1. Initial Admin bootstrap, lock-out, and public catalog seed verification
     })
     .expect(403);
 
-  // Verify seeded venues, menus, packages, categories, and demo vendors
-  const [venuesRes, menusRes, pkgRes, catRes] = await Promise.all([
+  // Verify seeded venues, menus, packages, categories (14 main + subcategories), 12 wedding functions, and homepage
+  const [venuesRes, menusRes, pkgRes, catRes, fnRes, locRes, homeRes] = await Promise.all([
     request(app).get('/api/venues?hasPowerBackup=true&minCapacity=200').expect(200),
     request(app).get('/api/menus?dietary=JAIN').expect(200),
     request(app).get('/api/packages').expect(200),
-    request(app).get('/api/vendor-categories').expect(200),
+    request(app).get('/api/vendor-categories?includeSubcategories=true').expect(200),
+    request(app).get('/api/wedding-functions').expect(200),
+    request(app).get('/api/locations').expect(200),
+    request(app).get('/api/homepage?city=Orai').expect(200),
   ]);
 
   assert.ok(venuesRes.body.venues.length >= 2);
   assert.ok(menusRes.body.menus.length >= 1);
   assert.ok(pkgRes.body.packages.length >= 5);
-  assert.equal(catRes.body.categories.length, 17);
+  assert.equal(catRes.body.categories.length, 14);
+  assert.equal(catRes.body.tree.length, 14);
+  assert.ok(catRes.body.tree[0].subcategories.length >= 1);
+  assert.equal(fnRes.body.weddingFunctions.length, 12);
+  assert.ok(locRes.body.locations.some((l) => l.name === 'Orai'));
+  assert.ok(homeRes.body.banners.length >= 1);
+  assert.ok(homeRes.body.stories.length >= 1);
+  assert.ok(homeRes.body.collections.length >= 1);
 });
 
 test('2. Customer registration, email verification, WhatsApp OTP login, password recovery & security alerts', async () => {
@@ -614,6 +629,8 @@ test('6. ImageKit upload preparation, validation, registration, duplicate avoida
   assert.ok(prepRes.body.auth.signature);
   assert.ok(prepRes.body.auth.token);
   assert.equal(prepRes.body.auth.publicKey, 'public_test_utsava_key');
+  assert.ok(prepRes.body.folder.startsWith('/Utsava/users/'));
+  assert.ok(prepRes.body.fileName.includes('-profile-'));
 
   // Register uploaded ImageKit asset
   const regAsset = await agent
@@ -656,4 +673,243 @@ test('6. ImageKit upload preparation, validation, registration, duplicate avoida
 
   const storedAsset = await MediaAsset.findOne({ imagekitFileId: 'ik_file_001' });
   assert.ok(storedAsset);
+  assert.equal(storedAsset.ownerType, 'User');
+});
+
+test('7. Marketplace rules: group-only waiters, multi-listing moderation, function mapping, verified reviews, direct vendor quotes & CMS', async () => {
+  const adminAgent = request.agent(app);
+  const vendorAgent = request.agent(app);
+  const customerAgent = request.agent(app);
+
+  await adminAgent
+    .post('/api/auth/login')
+    .send({ email: 'admin@utsava.test', password: 'AdminPassword123' })
+    .expect(200);
+
+  await customerAgent
+    .post('/api/auth/login')
+    .send({ email: 'ananya@utsava.test', password: 'ResetCustomerPass789' })
+    .expect(200);
+
+  // 1) Group-only enforcement for Waiter & Hospitality Staff (teamSize < 4 must be rejected)
+  const soloRes = await request(app)
+    .post('/api/auth/vendor/register')
+    .send({
+      ownerName: 'Solo Waiter',
+      businessName: 'Single Waiter Profile',
+      email: 'solowaiter@vendor.test',
+      phone: '+919826055501',
+      password: 'VendorPassword123',
+      confirmPassword: 'VendorPassword123',
+      vendorType: 'Waiter & Hospitality Staff',
+      city: 'Orai',
+      serviceAreas: ['Orai'],
+      teamSize: 1,
+      description: 'Individual waiter offering single-person event serving.',
+      acceptTerms: true,
+    })
+    .expect(400);
+  assert.match(soloRes.body.message, /group\/team/i);
+
+  // Valid organized waiter team (teamSize >= 4) succeeds
+  const teamReg = await request(app)
+    .post('/api/auth/vendor/register')
+    .send({
+      ownerName: 'Ramesh Hospitality',
+      businessName: 'Bundelkhand Uniformed Waiter Team',
+      email: 'teamwaiter@vendor.test',
+      phone: '+919826055502',
+      password: 'VendorPassword123',
+      confirmPassword: 'VendorPassword123',
+      vendorType: 'Waiter & Hospitality Staff',
+      city: 'Orai',
+      serviceAreas: ['Orai', 'Jalaun'],
+      teamSize: 12,
+      description: 'Uniformed hospitality waiter team with supervisors across Orai and Jalaun.',
+      categorySpecificDetails: {
+        teamLeaderName: 'Ramesh Sharma',
+        minimumBookingSize: 6,
+        perWaiterPricing: 950,
+        uniformAvailability: true,
+      },
+      acceptTerms: true,
+    })
+    .expect(201);
+
+  const vendorId = teamReg.body.vendor.id;
+  assert.equal(teamReg.body.vendor.isGroupOnly, true);
+
+  // Verify email -> login -> still not public until admin approves
+  const { hashSecretValue: hashFn } = await import('../src/services/otpService.js');
+  await EmailVerificationToken.updateMany({ email: 'teamwaiter@vendor.test' }, { $set: { isUsed: true } });
+  await EmailVerificationToken.create({
+    userId: teamReg.body.user.id,
+    email: 'teamwaiter@vendor.test',
+    tokenHash: hashFn('vendor_verify_waiter_team'),
+    otpHash: hashFn('112233'),
+    expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+  });
+  await request(app).post('/api/auth/verify-email').send({ token: 'vendor_verify_waiter_team' }).expect(200);
+  await vendorAgent
+    .post('/api/auth/login')
+    .send({ email: 'teamwaiter@vendor.test', password: 'VendorPassword123' })
+    .expect(200);
+
+  const preApprovePublic = await request(app).get('/api/vendors?q=Bundelkhand+Uniformed').expect(200);
+  assert.equal(preApprovePublic.body.vendors.length, 0);
+
+  await adminAgent.patch(`/api/admin/vendors/${vendorId}/approve`).send({ reason: 'Team verified' }).expect(200);
+
+  const postApprovePublic = await request(app).get('/api/vendors?q=Bundelkhand+Uniformed').expect(200);
+  assert.equal(postApprovePublic.body.vendors.length, 1);
+
+  // 2) Multi-listing & listing moderation
+  const venueCat = await VendorCategory.findOne({ slug: 'waiter-and-hospitality-staff' });
+  const listingRes = await vendorAgent
+    .post('/api/vendors/listings')
+    .send({
+      title: '12-Member Uniformed Silver Service Squad',
+      listingType: 'STAFFING',
+      categoryId: venueCat?._id,
+      city: 'Orai',
+      description: 'Supervisor-led uniformed hospitality team for baraat and dining halls.',
+      pricing: { startingPrice: 12000, unitLabel: 'per event' },
+    })
+    .expect(201);
+  const listingId = listingRes.body.listing.id || listingRes.body.listing._id;
+  assert.equal(listingRes.body.listing.approvalStatus, 'pending');
+
+  const unapprovedListings = await request(app).get('/api/vendors/listings?q=Silver+Service+Squad').expect(200);
+  assert.equal(unapprovedListings.body.listings.length, 0);
+
+  await adminAgent
+    .patch(`/api/admin/listings/${listingId}/moderate`)
+    .send({ approvalStatus: 'approved' })
+    .expect(200);
+
+  const approvedListings = await request(app).get('/api/vendors/listings?q=Silver+Service+Squad').expect(200);
+  assert.equal(approvedListings.body.listings.length, 1);
+
+  // Package creation
+  const pkgCreate = await vendorAgent
+    .post('/api/vendors/packages')
+    .send({
+      title: 'Full Reception 12-Waiter Package',
+      price: 14500,
+      unitLabel: 'per event',
+      inclusions: ['12 uniformed staff', '1 team captain', '8-hour shift'],
+    })
+    .expect(201);
+  assert.equal(pkgCreate.body.package.title, 'Full Reception 12-Waiter Package');
+
+  // 3) Wedding function mapping & discovery
+  const haldiFn = await WeddingFunction.findOne({ slug: 'haldi' });
+  assert.ok(haldiFn);
+  await vendorAgent
+    .put('/api/vendors/me/functions')
+    .send({ functionIds: [String(haldiFn._id)] })
+    .expect(200);
+
+  const byFnRes = await request(app).get('/api/wedding-functions/haldi/vendors').expect(200);
+  assert.ok(byFnRes.body.vendors.some((v) => String(v.id || v._id) === String(vendorId)));
+
+  // 4) Direct Vendor Quote Request & Vendor Response
+  const directQuoteRes = await customerAgent
+    .post('/api/enquiries')
+    .send({
+      vendorId,
+      listingId,
+      eventType: 'Wedding',
+      city: 'Orai',
+      preferredDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString(),
+      totalGuests: 250,
+      estimatedBudgetRange: '₹2–5 lakh',
+      contactInfo: {
+        fullName: 'Ananya Verma',
+        phone: '+919876500010',
+        email: 'ananya@utsava.test',
+      },
+      additionalNotes: 'Need uniformed team for reception dinner in Orai.',
+    })
+    .expect(201);
+  assert.equal(String(directQuoteRes.body.enquiry.vendorId), String(vendorId));
+
+  const vendorEnqList = await vendorAgent.get('/api/vendors/me/enquiries').expect(200);
+  assert.ok(vendorEnqList.body.enquiries.some((e) => String(e.id || e._id) === String(directQuoteRes.body.enquiry.id || directQuoteRes.body.enquiry._id)));
+
+  await vendorAgent
+    .patch(`/api/vendors/me/enquiries/${directQuoteRes.body.enquiry.id || directQuoteRes.body.enquiry._id}/respond`)
+    .send({ quotationAmount: 14000, message: 'Confirmed team availability for ₹14,000.' })
+    .expect(200);
+
+  // 5) Genuine Verified-Booking Review & Rating Aggregation
+  const customerUser = await User.findOne({ email: 'ananya@utsava.test' });
+  const fakeEvent = await Event.create({
+    eventCode: `UTS-REV-${Date.now()}`,
+    eventName: 'Ananya Wedding Reception',
+    eventType: 'Wedding',
+    city: 'Orai',
+    customerId: customerUser._id,
+    guestCount: 250,
+    preferredDates: {
+      startDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000),
+    },
+    bookingStatus: 'COMPLETED',
+    assignedVendors: [{ vendorId, roleLabel: 'Waiters', status: 'ACCEPTED' }],
+  });
+
+  // Vendor self-review blocked
+  await vendorAgent
+    .post('/api/reviews')
+    .send({ vendorId, bookingId: fakeEvent._id, rating: 5, comment: 'Self review attempt' })
+    .expect(403);
+
+  // Eligible customer review succeeds and aggregates Vendor.rating
+  const revCreate = await customerAgent
+    .post('/api/reviews')
+    .send({
+      vendorId,
+      bookingId: fakeEvent._id,
+      rating: 5,
+      title: 'Impeccable Service',
+      comment: 'Punctual uniformed squad with courteous hospitality throughout.',
+    })
+    .expect(201);
+  assert.equal(revCreate.body.rating.average, 5);
+  assert.equal(revCreate.body.rating.totalReviews, 1);
+
+  const updatedVendorDoc = await Vendor.findById(vendorId);
+  assert.equal(updatedVendorDoc.rating.average, 5);
+  assert.equal(updatedVendorDoc.rating.totalReviews, 1);
+
+  // Duplicate review on same booking rejected
+  await customerAgent
+    .post('/api/reviews')
+    .send({
+      vendorId,
+      bookingId: fakeEvent._id,
+      rating: 4,
+      comment: 'Second review on same booking should fail',
+    })
+    .expect(403);
+
+  // 6) Admin CMS & Category CRUD
+  const cmsRes = await adminAgent.get('/api/admin/cms').expect(200);
+  assert.ok(Array.isArray(cmsRes.body.banners));
+  assert.ok(Array.isArray(cmsRes.body.sections));
+
+  const newBanner = await adminAgent
+    .post('/api/admin/cms/banners')
+    .send({
+      title: 'Monsoon Palace Bookings Open',
+      subtitle: 'Book verified Orai gardens and lighting crews early.',
+      imageUrl: 'https://ik.imagekit.io/utsava_test/Utsava/banners/monsoon-banner.jpg',
+      ctaLabel: 'Browse Venues',
+      ctaLink: '/vendors',
+    })
+    .expect(201);
+  assert.equal(newBanner.body.banner.title, 'Monsoon Palace Bookings Open');
+
+  await Review.deleteMany({ bookingId: fakeEvent._id });
+  await VendorListing.deleteMany({ vendorId });
 });

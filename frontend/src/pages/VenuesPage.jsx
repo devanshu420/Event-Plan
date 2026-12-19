@@ -20,7 +20,7 @@ export default function VenuesPage() {
     hasParking: false,
     hasRooms: false,
     hasPowerBackup: false,
-    isAccessible: false,
+    isAccessible: false,  
   });
 
   const loadVenues = useCallback(async () => {

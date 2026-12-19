@@ -163,7 +163,7 @@ export function renderEmailTemplate(type, data = {}) {
 
     case 'ENQUIRY_CONFIRMATION':
       return {
-        subject: `Enquiry Received (${escapeHtml(data.referenceNumber || '')}) — Utsava`,
+        subject: `Enquiry Received (${String(data.referenceNumber || '')}) — Utsava`,
         html: wrapLayout({
           title: 'Enquiry Received',
           preheader: `Reference ${data.referenceNumber || ''} has been logged with our planning team.`,
@@ -183,7 +183,7 @@ export function renderEmailTemplate(type, data = {}) {
 
     case 'QUOTATION_UPDATE':
       return {
-        subject: `Quotation Update (${escapeHtml(data.quotationNumber || '')}) — Utsava`,
+        subject: `Quotation Update (${String(data.quotationNumber || '')}) — Utsava`,
         html: wrapLayout({
           title: data.title || 'Quotation Ready for Review',
           preheader: `Quotation ${data.quotationNumber || ''} updated.`,
@@ -202,7 +202,7 @@ export function renderEmailTemplate(type, data = {}) {
 
     case 'VENDOR_STATUS_UPDATE':
       return {
-        subject: `Vendor Application Update: ${escapeHtml(data.status || '')} — Utsava`,
+        subject: `Vendor Application Update: ${String(data.status || '')} — Utsava`,
         html: wrapLayout({
           title: 'Vendor Account Status Update',
           preheader: `Your partner application status is now ${data.status || ''}.`,

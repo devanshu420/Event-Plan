@@ -1,26 +1,39 @@
 import { apiRequest } from './api';
 
+function buildQs(params = {}) {
+  const qs = new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
+  ).toString();
+  return qs ? `?${qs}` : '';
+}
+
 export const catalogService = {
+  getHomepage(city = 'Orai') {
+    return apiRequest(`/api/homepage${buildQs({ city })}`);
+  },
+  getWeddingFunctions() {
+    return apiRequest('/api/wedding-functions');
+  },
+  getVendorsByWeddingFunction(slug, params = {}) {
+    return apiRequest(`/api/wedding-functions/${encodeURIComponent(slug)}/vendors${buildQs(params)}`);
+  },
+  getLocations() {
+    return apiRequest('/api/locations');
+  },
+  getCollections(params = {}) {
+    return apiRequest(`/api/collections${buildQs(params)}`);
+  },
   getVenues(params = {}) {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
-    ).toString();
-    return apiRequest(`/api/venues${qs ? `?${qs}` : ''}`);
+    return apiRequest(`/api/venues${buildQs(params)}`);
   },
   getVenueById(idOrSlug) {
     return apiRequest(`/api/venues/${encodeURIComponent(idOrSlug)}`);
   },
   getMenus(params = {}) {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
-    ).toString();
-    return apiRequest(`/api/menus${qs ? `?${qs}` : ''}`);
+    return apiRequest(`/api/menus${buildQs(params)}`);
   },
   getPackages(params = {}) {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
-    ).toString();
-    return apiRequest(`/api/packages${qs ? `?${qs}` : ''}`);
+    return apiRequest(`/api/packages${buildQs(params)}`);
   },
   getPackageById(idOrSlug) {
     return apiRequest(`/api/packages/${encodeURIComponent(idOrSlug)}`);
@@ -31,29 +44,29 @@ export const catalogService = {
       body: payload,
     });
   },
-  getVendorCategories() {
-    return apiRequest('/api/vendor-categories');
+  getVendorCategories(params = {}) {
+    return apiRequest(`/api/vendor-categories${buildQs(params)}`);
   },
   getPublicVendors(params = {}) {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
-    ).toString();
-    return apiRequest(`/api/vendors${qs ? `?${qs}` : ''}`);
+    return apiRequest(`/api/vendors${buildQs(params)}`);
   },
   getVendorById(idOrSlug) {
     return apiRequest(`/api/vendors/${encodeURIComponent(idOrSlug)}`);
   },
+  getPublicVendorListings(params = {}) {
+    return apiRequest(`/api/vendors/listings${buildQs(params)}`);
+  },
+  getPublicVendorListingById(idOrSlug) {
+    return apiRequest(`/api/vendors/listings/${encodeURIComponent(idOrSlug)}`);
+  },
+  getVendorReviews(vendorId, params = {}) {
+    return apiRequest(`/api/reviews/vendor/${encodeURIComponent(vendorId)}${buildQs(params)}`);
+  },
   getPublicServices(params = {}) {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
-    ).toString();
-    return apiRequest(`/api/services${qs ? `?${qs}` : ''}`);
+    return apiRequest(`/api/services${buildQs(params)}`);
   },
   getPublicMedia(params = {}) {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
-    ).toString();
-    return apiRequest(`/api/media${qs ? `?${qs}` : ''}`);
+    return apiRequest(`/api/media${buildQs(params)}`);
   },
   getSiteContent() {
     return apiRequest('/api/site-content');

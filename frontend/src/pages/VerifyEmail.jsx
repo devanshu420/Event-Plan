@@ -65,7 +65,7 @@ export default function VerifyEmail() {
   return (
     <AuthLayout
       title="Verify Your Email"
-      subtitle="Enter the 6-digit verification code sent via Nodemailer or open the link from your inbox."
+      subtitle="Enter the 6-digit verification code sent or open the link from your inbox."
     >
       {message && (
         <div

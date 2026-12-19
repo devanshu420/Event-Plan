@@ -21,6 +21,17 @@ function normalizeItemType(type) {
   return upper;
 }
 
+/**
+ * Controller: getSavedItems
+ * Route: GET /api/saved
+ * Method: GET
+ * Description: Lists all saved/bookmarked items belonging to the authenticated user.
+ * Access: Private (Authenticated)
+ * Request Body: None
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with saved items array sorted newest first.
+ */
 export async function getSavedItems(req, res, next) {
   try {
     const items = await SavedItem.find({ userId: req.user.id }).sort({ createdAt: -1 });
@@ -33,6 +44,17 @@ export async function getSavedItems(req, res, next) {
   }
 }
 
+/**
+ * Controller: toggleSavedItem
+ * Route: POST /api/saved/toggle
+ * Method: POST
+ * Description: Adds an item to the authenticated user's saved list or removes it if already saved.
+ * Access: Private (Authenticated)
+ * Request Body: itemType, itemId, title, subtitle, category, location, image, path
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with saved boolean and item object (or null when removed).
+ */
 export async function toggleSavedItem(req, res, next) {
   try {
     const {
@@ -101,6 +123,17 @@ export async function toggleSavedItem(req, res, next) {
   }
 }
 
+/**
+ * Controller: removeSavedItem
+ * Route: DELETE /api/saved/:itemType/:itemId
+ * Method: DELETE
+ * Description: Removes a specific saved item for the authenticated user.
+ * Access: Private (Authenticated)
+ * Request Body: None
+ * URL Params: itemType, itemId
+ * Query Params: None
+ * Response: 200 with removal confirmation message.
+ */
 export async function removeSavedItem(req, res, next) {
   try {
     const { itemType, itemId } = req.params;
@@ -124,6 +157,17 @@ export async function removeSavedItem(req, res, next) {
   }
 }
 
+/**
+ * Controller: syncGuestSavedItems
+ * Route: POST /api/saved/sync
+ * Method: POST
+ * Description: Merges guest browser saved items into the authenticated user's saved collection (up to 40 items).
+ * Access: Private (Authenticated)
+ * Request Body: items (array of saved item objects)
+ * URL Params: None
+ * Query Params: None
+ * Response: 200 with synchronized saved items array.
+ */
 export async function syncGuestSavedItems(req, res, next) {
   try {
     const { items } = req.body || {};

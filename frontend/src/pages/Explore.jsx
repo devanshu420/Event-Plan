@@ -1,290 +1,323 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
-import { EVENT_STORIES, INSPIRATION_COLLECTIONS, TRENDING_EVENTS } from '../data/events';
-import { SERVICE_CATEGORIES } from '../data/services';
-import { DEMO_VENDORS } from '../data/vendors';
+import { Link, useSearchParams } from 'react-router-dom';
+import { MapPin, Sparkles, Search } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 import { catalogService } from '../services/catalogService';
-import EventCard from '../components/common/EventCard';
+import EventStories from '../components/home/EventStories';
+import SectionHeading from '../components/common/SectionHeading';
 import CategoryCard from '../components/common/CategoryCard';
+import EventCard from '../components/common/EventCard';
 import VendorCard from '../components/common/VendorCard';
+import SearchBar from '../components/common/SearchBar';
 import Button from '../components/common/Button';
 
-const TABS = [
-  { id: 'all', label: 'All Discovery' },
-  { id: 'events', label: 'Event Ideas' },
-  { id: 'services', label: 'Services' },
-  { id: 'collections', label: 'Collections' },
-  { id: 'vendors', label: 'Orai Showcase' },
-];
-
 export default function Explore() {
+  const { selectedCity } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const [homepageData, setHomepageData] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [weddingFunctions, setWeddingFunctions] = useState([]);
+  const [vendors, setVendors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState(searchParams.get('q') || '');
+
   const activeTab = searchParams.get('tab') || 'all';
-  const [query, setQuery] = useState('');
-  const [liveVendors, setLiveVendors] = useState([]);
 
   useEffect(() => {
-    catalogService
-      .getPublicVendors()
-      .then((res) => setLiveVendors(res.vendors || []))
-      .catch(() => setLiveVendors([]));
-  }, []);
+    setQuery(searchParams.get('q') || '');
+  }, [searchParams]);
 
-  const allVendors = useMemo(() => {
-    const mappedLive = liveVendors.map((v) => ({
-      id: v.id || v._id,
-      slug: v.slug,
-      businessName: v.businessName,
-      category: v.vendorType || v.category || 'Vendor',
-      serviceSlug: String(v.vendorType || v.category || 'vendors').toLowerCase(),
-      location: v.city || v.location || 'Indore',
-      isDemo: Boolean(v.isDemo),
-      startingPrice: v.pricing?.displayLabel || 'Pricing shared on enquiry',
-      capacity: `Team ${v.teamSize || 1}+`,
-      description: v.description,
-      servicesOffered: v.servicesSummary || [],
-      images:
-        v.portfolio && v.portfolio.length
-          ? v.portfolio.map((p) => (typeof p === 'string' ? p : p.url)).filter(Boolean)
-          : [DEMO_VENDORS[0].images[0]],
-    }));
-    return mappedLive.length > 0 ? mappedLive : DEMO_VENDORS;
-  }, [liveVendors]);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+
+    Promise.all([
+      catalogService.getHomepage(selectedCity).catch(() => null),
+      catalogService.getVendorCategories({ includeSubcategories: 'true' }).catch(() => ({ categories: [] })),
+      catalogService.getWeddingFunctions().catch(() => ({ weddingFunctions: [] })),
+      catalogService.getPublicVendors({ limit: 12, city: selectedCity === 'All Cities' ? '' : selectedCity }).catch(() => ({ vendors: [] })),
+    ])
+      .then(([homeRes, catRes, fnRes, vendorRes]) => {
+        if (!active) return;
+        setHomepageData(homeRes);
+        setCategories(catRes?.categories || homeRes?.categories || []);
+        setWeddingFunctions(fnRes?.weddingFunctions || homeRes?.weddingFunctions || []);
+        setVendors(vendorRes?.vendors || []);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedCity]);
+
+  const stories = homepageData?.stories || [];
+  const trendingEvents = homepageData?.trendingEvents || [];
+  const collections = homepageData?.collections || [];
 
   const q = query.trim().toLowerCase();
 
-  const filteredEvents = useMemo(
+  const filteredCategories = useMemo(
     () =>
-      TRENDING_EVENTS.filter(
-        (ev) =>
-          !q ||
-          ev.title.toLowerCase().includes(q) ||
-          ev.category.toLowerCase().includes(q) ||
-          ev.location.toLowerCase().includes(q) ||
-          ev.description.toLowerCase().includes(q)
-      ),
-    [q]
+      !q
+        ? categories
+        : categories.filter(
+            (c) =>
+              c.name?.toLowerCase().includes(q) ||
+              c.description?.toLowerCase().includes(q) ||
+              c.slug?.toLowerCase().includes(q)
+          ),
+    [categories, q]
   );
 
-  const filteredServices = useMemo(
+  const filteredFunctions = useMemo(
     () =>
-      SERVICE_CATEGORIES.filter(
-        (srv) =>
-          !q ||
-          srv.name.toLowerCase().includes(q) ||
-          srv.fullTitle.toLowerCase().includes(q) ||
-          srv.shortDesc.toLowerCase().includes(q)
-      ),
-    [q]
+      !q
+        ? weddingFunctions
+        : weddingFunctions.filter(
+            (fn) => fn.name?.toLowerCase().includes(q) || fn.description?.toLowerCase().includes(q)
+          ),
+    [weddingFunctions, q]
+  );
+
+  const filteredTrending = useMemo(
+    () =>
+      !q
+        ? trendingEvents
+        : trendingEvents.filter(
+            (e) =>
+              e.title?.toLowerCase().includes(q) ||
+              e.category?.toLowerCase().includes(q) ||
+              e.location?.toLowerCase().includes(q)
+          ),
+    [trendingEvents, q]
   );
 
   const filteredCollections = useMemo(
     () =>
-      INSPIRATION_COLLECTIONS.filter(
-        (col) =>
-          !q ||
-          col.title.toLowerCase().includes(q) ||
-          col.subtitle.toLowerCase().includes(q)
-      ),
-    [q]
+      !q
+        ? collections
+        : collections.filter(
+            (c) => c.title?.toLowerCase().includes(q) || c.subtitle?.toLowerCase().includes(q)
+          ),
+    [collections, q]
   );
 
   const filteredVendors = useMemo(
     () =>
-      allVendors.filter(
-        (v) =>
-          !q ||
-          v.businessName.toLowerCase().includes(q) ||
-          v.category.toLowerCase().includes(q) ||
-          v.location.toLowerCase().includes(q)
-      ),
-    [allVendors, q]
+      !q
+        ? vendors
+        : vendors.filter(
+            (v) =>
+              v.businessName?.toLowerCase().includes(q) ||
+              v.vendorType?.toLowerCase().includes(q) ||
+              v.city?.toLowerCase().includes(q) ||
+              v.description?.toLowerCase().includes(q)
+          ),
+    [vendors, q]
   );
 
+  const tabs = [
+    { key: 'all', label: 'All Discovery' },
+    { key: 'categories', label: 'Categories' },
+    { key: 'functions', label: 'Wedding Functions' },
+    { key: 'collections', label: 'Collections' },
+    { key: 'vendors', label: 'Verified Vendors' },
+  ];
+
+  const handleTabChange = (key) => {
+    const next = new URLSearchParams(searchParams);
+    if (key === 'all') next.delete('tab');
+    else next.set('tab', key);
+    setSearchParams(next);
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E9E2D8]">
-        <div className="max-w-2xl">
-          <p className="text-xs font-medium text-[#77716A] mb-2">
-            Explore Orai Celebrations
-          </p>
-          <h1 className="font-serif text-3xl sm:text-4xl font-medium text-[#171717] leading-tight">
-            Discover Ideas, Services &amp; Curated Spaces
-          </h1>
-          <p className="mt-2.5 text-sm sm:text-[15px] text-[#77716A] leading-relaxed">
-            Our event team will help you choose and coordinate the right professionals for your celebration.
-          </p>
-        </div>
+    <div className="bg-[#F8F5EF] min-h-screen pb-24 sm:pb-16">
+      <EventStories stories={stories} />
 
-        <div className="w-full lg:w-80 relative">
-          <Search
-            className="w-4 h-4 text-[#77716A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter weddings, venues, catering..."
-            aria-label="Filter discovery catalog"
-            className="w-full h-11 pl-10 pr-4 rounded-md bg-[#FFFFFF] border border-[#E9E2D8] text-sm text-[#171717] placeholder:text-[#77716A] focus:outline-none focus:border-[#171717]"
-          />
-        </div>
-      </div>
-
-      {/* Event categories strip */}
-      <div className="py-5 flex items-center gap-2.5 overflow-x-auto no-scrollbar border-b border-[#E9E2D8]">
-        {EVENT_STORIES.map((cat) => (
-          <Link
-            key={cat.id}
-            to={cat.path}
-            className="inline-flex items-center gap-2.5 pr-4 pl-1.5 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E9E2D8] hover:border-[#C4A477] transition-colors shrink-0"
-          >
-            <img
-              src={cat.image}
-              alt={cat.label}
-              referrerPolicy="no-referrer"
-              className="w-7 h-7 rounded-full object-cover"
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-12 pb-6 sm:pb-8 border-b border-[#EAE2D5]">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 sm:gap-6">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#77716A]">
+              <MapPin className="w-3.5 h-3.5 text-[#C9A66B]" />
+              <span>Showing curated discovery in {selectedCity || 'Orai'}</span>
+            </p>
+            <h1 className="mt-1.5 font-serif text-3xl sm:text-5xl font-medium text-[#171717]">
+              Explore Ceremonies, Categories &amp; Partners
+            </h1>
+          </div>
+          <div className="w-full md:w-96">
+            <SearchBar
+              placeholder="Filter ceremonies, vendors, collections..."
+              onSearch={(val) => setQuery(val)}
             />
-            <span className="text-xs font-medium text-[#171717] whitespace-nowrap">
-              {cat.label}
-            </span>
-          </Link>
-        ))}
-      </div>
+          </div>
+        </div>
 
-      {/* Tabs */}
-      <div
-        role="tablist"
-        aria-label="Explore sections"
-        className="mt-6 mb-8 flex items-center gap-2 overflow-x-auto no-scrollbar"
-      >
-        {TABS.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
+        <div className="mt-5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          {tabs.map((tab) => (
             <button
-              key={tab.id}
+              key={tab.key}
               type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setSearchParams(tab.id === 'all' ? {} : { tab: tab.id })}
-              className={`min-h-[40px] px-4 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-[#171717] text-[#FFFFFF] border-[#171717]'
-                  : 'bg-[#FFFFFF] text-[#77716A] border-[#E9E2D8] hover:text-[#171717]'
+              onClick={() => handleTabChange(tab.key)}
+              className={`px-3.5 py-2 rounded-full text-xs font-medium shrink-0 transition-colors cursor-pointer ${
+                activeTab === tab.key
+                  ? 'bg-[#171717] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF] text-[#77716A] border border-[#EAE2D5] hover:border-[#C9A66B] hover:text-[#171717]'
               }`}
             >
               {tab.label}
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      </section>
 
-      {(activeTab === 'all' || activeTab === 'events') && (
-        <section className="mb-14">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="font-serif text-2xl font-medium text-[#171717]">
-              Event Inspiration
-            </h2>
-            <span className="text-xs text-[#77716A] tabular-nums">
-              {filteredEvents.length} looks
-            </span>
-          </div>
-          {filteredEvents.length === 0 ? (
-            <p className="text-sm text-[#77716A] py-8">No inspiration cards match "{query}".</p>
-          ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-              {filteredEvents.map((ev) => (
-                <EventCard key={ev.id} event={ev} />
-              ))}
-            </div>
+      {loading ? (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-56 rounded-xl bg-[#EAE2D5]/50 animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <>
+          {/* 12 Wedding Functions Discovery */}
+          {(activeTab === 'all' || activeTab === 'functions') && filteredFunctions.length > 0 && (
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 border-b border-[#EAE2D5]">
+              <SectionHeading
+                kicker="12 Sacred Ceremonies"
+                title="Discover by Wedding Function"
+                subtitle="Find verified decorators, caterers, photographers, lighting teams, and hospitality groups specialized for every ritual."
+              />
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                {filteredFunctions.map((fn) => (
+                  <Link
+                    key={fn.slug || fn.id || fn._id}
+                    to={`/vendors?functionSlug=${encodeURIComponent(fn.slug)}`}
+                    className="group p-4 rounded-xl bg-[#FFFFFF] border border-[#EAE2D5] hover:border-[#C9A66B] transition-all flex flex-col justify-between gap-2"
+                  >
+                    <div>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#C9A66B]">
+                        <Sparkles className="w-3 h-3" /> Function
+                      </span>
+                      <h3 className="font-serif text-base sm:text-lg text-[#171717] mt-1 group-hover:text-[#C9A66B] transition-colors">
+                        {fn.name}
+                      </h3>
+                      {fn.description && (
+                        <p className="text-xs text-[#77716A] line-clamp-2 mt-1">{fn.description}</p>
+                      )}
+                    </div>
+                    <span className="text-[11px] font-medium text-[#171717] pt-2 border-t border-[#F8F5EF]">
+                      Browse Vendors →
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
           )}
-        </section>
-      )}
 
-      {(activeTab === 'all' || activeTab === 'services') && (
-        <section className="mb-14 pt-10 border-t border-[#E9E2D8]">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="font-serif text-2xl font-medium text-[#171717]">
-              Managed Services
-            </h2>
-            <span className="text-xs text-[#77716A] tabular-nums">
-              {filteredServices.length} categories
-            </span>
-          </div>
-          {filteredServices.length === 0 ? (
-            <p className="text-sm text-[#77716A] py-8">No services match "{query}".</p>
-          ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-              {filteredServices.map((srv) => (
-                <CategoryCard
-                  key={srv.slug}
-                  title={srv.name}
-                  subtitle={srv.shortDesc}
-                  image={srv.image}
-                  to={`/services/${srv.slug}`}
-                />
-              ))}
-            </div>
+          {/* Vendor Categories */}
+          {(activeTab === 'all' || activeTab === 'categories') && filteredCategories.length > 0 && (
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 border-b border-[#EAE2D5]">
+              <SectionHeading
+                kicker="Marketplace Taxonomy"
+                title="All Approved Service Categories"
+                subtitle="Select any wedding category to browse verified partners and multiple listings."
+                actionLabel="Open Vendor Directory"
+                actionTo="/vendors"
+              />
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                {filteredCategories.map((cat) => (
+                  <CategoryCard
+                    key={cat.slug || cat.id || cat._id}
+                    title={cat.name}
+                    subtitle={cat.description}
+                    image={cat.image}
+                    to={`/vendors?category=${encodeURIComponent(cat.slug || cat.name)}`}
+                  />
+                ))}
+              </div>
+            </section>
           )}
-        </section>
-      )}
 
-      {(activeTab === 'all' || activeTab === 'collections') && (
-        <section className="mb-14 pt-10 border-t border-[#EAE2D5]">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="font-serif text-2xl font-medium text-[#171717]">
-              Event Inspiration Collections
-            </h2>
-            <span className="text-xs text-[#77716A] tabular-nums">
-              {filteredCollections.length} collections
-            </span>
-          </div>
-          {filteredCollections.length === 0 ? (
-            <p className="text-sm text-[#77716A] py-8">No collections match "{query}".</p>
-          ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-              {filteredCollections.map((col) => (
-                <CategoryCard
-                  key={col.id}
-                  title={col.title}
-                  subtitle={col.subtitle}
-                  meta={col.itemCount}
-                  image={col.image}
-                  to={`/events/${col.categorySlug}`}
-                />
-              ))}
-            </div>
+          {/* Inspiration Collections */}
+          {(activeTab === 'all' || activeTab === 'collections') && filteredCollections.length > 0 && (
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 border-b border-[#EAE2D5]">
+              <SectionHeading
+                kicker="Curated Editorial Moodboards"
+                title="Event Inspiration Collections"
+              />
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                {filteredCollections.map((col) => (
+                  <CategoryCard
+                    key={col.slug || col.id || col._id}
+                    title={col.title}
+                    subtitle={col.subtitle}
+                    meta={col.itemCountLabel || col.itemCount}
+                    image={col.imageUrl || col.image}
+                    to={`/events/${col.categorySlug}`}
+                  />
+                ))}
+              </div>
+            </section>
           )}
-        </section>
-      )}
 
-      {(activeTab === 'all' || activeTab === 'vendors') && (
-        <section className="pt-10 border-t border-[#E9E2D8]">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <div>
-              <h2 className="font-serif text-2xl font-medium text-[#171717]">
-                Orai Venues &amp; Service Showcase
-              </h2>
-              <p className="mt-1 text-xs text-[#77716A]">
-                Representative Orai demo listings alongside curated partner submissions. Live availability is confirmed by your planner.
-              </p>
-            </div>
-            <Button to="/plan" variant="primary" size="sm">
-              Request Custom Shortlist
-            </Button>
-          </div>
-          {filteredVendors.length === 0 ? (
-            <p className="text-sm text-[#77716A] py-8">No venues or partners match "{query}".</p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredVendors.map((v) => (
-                <VendorCard key={v.slug || v.id} vendor={v} />
-              ))}
-            </div>
+          {/* Trending Events */}
+          {activeTab === 'all' && filteredTrending.length > 0 && (
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 border-b border-[#EAE2D5]">
+              <SectionHeading
+                kicker="Featured Celebrations"
+                title="Trending Event Concepts"
+              />
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                {filteredTrending.map((event) => (
+                  <EventCard
+                    key={event.slug || event.id || event._id}
+                    event={{
+                      ...event,
+                      id: event.slug || event.id || event._id,
+                      image: event.imageUrl || event.image,
+                      category: event.categoryLabel || event.category,
+                      priceRange: event.priceRangeLabel || event.priceRange,
+                    }}
+                  />
+                ))}
+              </div>
+            </section>
           )}
-        </section>
+
+          {/* Verified Vendors */}
+          {(activeTab === 'all' || activeTab === 'vendors') && (
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+              <SectionHeading
+                kicker="Approved Marketplace Partners"
+                title="Verified Vendors Ready for Your Dates"
+                actionLabel="Full Filter Directory"
+                actionTo="/vendors"
+              />
+              {filteredVendors.length === 0 ? (
+                <div className="bg-[#FFFFFF] border border-[#EAE2D5] rounded-2xl p-8 text-center space-y-3">
+                  <Search className="w-8 h-8 text-[#C9A66B] mx-auto" />
+                  <p className="text-sm text-[#77716A]">
+                    No approved vendors matched "{query}" in {selectedCity}.
+                  </p>
+                  <Button type="button" onClick={() => setQuery('')} variant="outline" size="sm">
+                    Clear Search
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 items-stretch">
+                  {filteredVendors.map((vendor) => (
+                    <VendorCard key={vendor.slug || vendor.id || vendor._id} vendor={vendor} />
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+        </>
       )}
     </div>
   );

@@ -1,7 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ShieldCheck, Layers, Calculator, Sparkles } from 'lucide-react';
+import { ShieldCheck, Layers, Calculator, Sparkles, ArrowRight } from 'lucide-react';
+import { catalogService } from '../services/catalogService';
+import { useApp } from '../context/AppContext';
 import EventStories from '../components/home/EventStories';
 import HeroSection from '../components/home/HeroSection';
 import TrendingEvents from '../components/home/TrendingEvents';
@@ -10,13 +13,35 @@ import PopularNearYou from '../components/home/PopularNearYou';
 import InspirationCollections from '../components/home/InspirationCollections';
 import HowItWorks from '../components/home/HowItWorks';
 import Button from '../components/common/Button';
+import SectionHeading from '../components/common/SectionHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Home() {
   const pageRef = useRef(null);
+  const { selectedCity } = useApp();
+  const [homepage, setHomepage] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    catalogService
+      .getHomepage(selectedCity || 'Orai')
+      .then((res) => {
+        if (active) setHomepage(res);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedCity]);
+
+  useEffect(() => {
+    if (loading) return undefined;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return undefined;
 
@@ -38,16 +63,106 @@ export default function Home() {
     }, pageRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [loading]);
+
+  const sectionsMap = new Map((homepage?.sections || []).map((s) => [s.sectionKey, s]));
+  const isSectionVisible = (key) => {
+    if (!homepage?.sections || homepage.sections.length === 0) return true;
+    return sectionsMap.has(key) ? sectionsMap.get(key).isVisible !== false : true;
+  };
+
+  const heroBanner = (homepage?.banners || []).find((b) => b.placement === 'HERO') || null;
+  const weddingFunctions = homepage?.weddingFunctions || [];
 
   return (
     <div ref={pageRef}>
-      <EventStories />
-      <HeroSection />
-      <TrendingEvents />
-      <ServiceCategories />
-      <PopularNearYou />
-      <InspirationCollections />
+      <EventStories stories={homepage?.stories || []} />
+      <HeroSection banner={heroBanner} siteContent={homepage?.siteContent} />
+
+      {isSectionVisible('trending_events') && (
+        <TrendingEvents
+          items={homepage?.trendingEvents || []}
+          sectionConfig={sectionsMap.get('trending_events')}
+        />
+      )}
+
+      {isSectionVisible('services') && (
+        <ServiceCategories
+          categories={homepage?.categories || []}
+          sectionConfig={sectionsMap.get('services')}
+        />
+      )}
+
+      {/* Wedding Functions Discovery (12 Ceremonies from MongoDB) */}
+      {weddingFunctions.length > 0 && (
+        <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-12 border-t border-[#EAE2D5] reveal-section">
+          <SectionHeading
+            kicker="Ceremony-Wise Discovery"
+            title="Find Vendors by Wedding Function"
+            subtitle="Explore specialists mapped to each of the 12 traditional wedding functions — from Roka and Haldi to Pheras and Griha Pravesh."
+            actionLabel="Browse All Vendors"
+            actionTo="/vendors"
+          />
+          <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2">
+            {weddingFunctions.map((fn) => (
+              <Link
+                key={fn.slug || fn.id}
+                to={`/vendors?functionSlug=${encodeURIComponent(fn.slug)}`}
+                className="shrink-0 min-h-[42px] px-4 rounded-full bg-[#FFFFFF] border border-[#EAE2D5] hover:border-[#C9A66B] text-xs font-medium text-[#171717] inline-flex items-center gap-2 transition-colors"
+              >
+                <span>{fn.name}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#C9A66B]" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {isSectionVisible('popular_near_orai') && (
+        <PopularNearYou
+          vendors={homepage?.popularNearOrai || []}
+          kicker={sectionsMap.get('popular_near_orai')?.kicker || `${selectedCity} Local Discovery`}
+          title={sectionsMap.get('popular_near_orai')?.title || `Popular Near ${selectedCity}`}
+          subtitle={sectionsMap.get('popular_near_orai')?.subtitle}
+          actionLabel={sectionsMap.get('popular_near_orai')?.actionLabel || 'View All Partners'}
+          actionTo={sectionsMap.get('popular_near_orai')?.actionTo || '/vendors'}
+          maxMobile={sectionsMap.get('popular_near_orai')?.maxMobileItems || 4}
+          maxDesktop={sectionsMap.get('popular_near_orai')?.maxDesktopItems || 6}
+        />
+      )}
+
+      {isSectionVisible('featured_vendors') && (homepage?.featuredVendors || []).length > 0 && (
+        <PopularNearYou
+          vendors={homepage?.featuredVendors || []}
+          kicker={sectionsMap.get('featured_vendors')?.kicker || 'Curated Marketplace'}
+          title={sectionsMap.get('featured_vendors')?.title || 'Featured Wedding Partners'}
+          subtitle={sectionsMap.get('featured_vendors')?.subtitle}
+          actionLabel="Explore Featured"
+          actionTo="/vendors?sort=featured"
+          maxMobile={sectionsMap.get('featured_vendors')?.maxMobileItems || 4}
+          maxDesktop={sectionsMap.get('featured_vendors')?.maxDesktopItems || 6}
+        />
+      )}
+
+      {(homepage?.topRatedVendors || []).length > 0 && (
+        <PopularNearYou
+          vendors={homepage?.topRatedVendors || []}
+          kicker="Verified Reviews"
+          title="Top-Rated Vendors"
+          subtitle="Businesses earning the highest verified customer ratings from completed celebrations."
+          actionLabel="View Top Rated"
+          actionTo="/vendors?sort=rating_desc"
+          maxMobile={4}
+          maxDesktop={6}
+        />
+      )}
+
+      {isSectionVisible('collections') && (
+        <InspirationCollections
+          collections={homepage?.collections || []}
+          sectionConfig={sectionsMap.get('collections')}
+        />
+      )}
 
       {/* Packages & Custom Builder Spotlight */}
       <section className="reveal-section max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -131,7 +246,7 @@ export default function Home() {
                 Become a Vendor Partner
               </h2>
               <p className="mt-2 text-xs sm:text-sm text-[#FFFFFF]/75 leading-relaxed">
-                Venues, caterers, tent houses, waiters, decorators, photographers, makeup artists, and fleet operators — apply for curated onboarding.
+                Venues, caterers, tent houses, waiter teams, decorators, lighting, photographers, makeup artists, and fleet operators — apply for curated onboarding.
               </p>
             </div>
             <div>

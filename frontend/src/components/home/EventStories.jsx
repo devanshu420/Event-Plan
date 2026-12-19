@@ -1,9 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { EVENT_STORIES } from '../../data/events';
 import { getOptimizedImageUrl } from '../../utils/imagekit';
 
-export default function EventStories() {
+export default function EventStories({ stories = [] }) {
   const location = useLocation();
+
+  if (!stories || stories.length === 0) return null;
 
   return (
     <section
@@ -12,16 +13,18 @@ export default function EventStories() {
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5">
         <div className="flex items-center gap-3.5 sm:gap-7 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-0.5">
-          {EVENT_STORIES.map((story) => {
-            const active = location.pathname === story.path;
-            const optimizedImg = getOptimizedImageUrl(story.image, {
+          {stories.map((story) => {
+            const path = story.path || `/events/${story.categorySlug}`;
+            const label = story.title || story.label;
+            const active = location.pathname === path;
+            const optimizedImg = getOptimizedImageUrl(story.imageUrl || story.image, {
               width: 180,
               height: 180,
             });
             return (
               <Link
-                key={story.id}
-                to={story.path}
+                key={story.id || story._id || story.slug}
+                to={path}
                 aria-current={active ? 'page' : undefined}
                 className="group snap-start flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 min-w-[68px] min-[380px]:min-w-[74px] sm:min-w-[84px]"
               >
@@ -35,7 +38,7 @@ export default function EventStories() {
                   <span className="block p-[2px] rounded-full bg-[#F8F5EF]">
                     <img
                       src={optimizedImg}
-                      alt={story.label}
+                      alt={label}
                       loading="eager"
                       decoding="async"
                       referrerPolicy="no-referrer"
@@ -50,7 +53,7 @@ export default function EventStories() {
                       : 'font-medium text-[#77716A] group-hover:text-[#171717]'
                   }`}
                 >
-                  {story.label}
+                  {label}
                 </span>
               </Link>
             );

@@ -3,6 +3,7 @@ import Enquiry, { ENQUIRY_STATUSES } from '../models/Enquiry.js';
 import Event from '../models/Event.js';
 import EventFunction from '../models/EventFunction.js';
 import User from '../models/User.js';
+import Vendor from '../models/Vendor.js';
 import { isValidEmail, isValidPhone, normalizePhone } from '../utils/sanitize.js';
 import { calculateCustomEstimate } from '../services/quotationService.js';
 import {
@@ -10,7 +11,19 @@ import {
   dispatchEmailNotification,
 } from '../services/notificationService.js';
 import { recordAuditLog } from '../services/auditService.js';
+import logger, { formatErrorDetails } from '../utils/logger.js';
 
+/**
+ * Controller: createEnquiry
+ * Route: POST /api/enquiries
+ * Method: POST
+ * Description: Submits a customer celebration enquiry (optionally targeted at an approved vendor), computes server-side custom estimate, creates a linked INQUIRY event and primary function, and dispatches email/in-app notifications.
+ * Access: Private (Authenticated)
+ * Request Body: contactInfo (fullName, email, phone, preferredCallbackTime), eventType, city, location, preferredDates, guestBreakdown, selectedPackageId, selectedServices, vendorId, listingId, serviceId, customBuilderConfig, additionalNotes
+ * URL Params: None
+ * Query Params: None
+ * Response: 201 with enquiry, linked event, and disclaimer message.
+ */
 export async function createEnquiry(req, res, next) {
   try {
     const body = req.body || {};
@@ -57,6 +70,19 @@ export async function createEnquiry(req, res, next) {
       .toUpperCase()}`;
     const referenceNumber = `UTS-ENQ-${refSuffix}`;
 
+    const targetVendorId = body.vendorId || body.referenceVendorId || null;
+    let targetVendor = null;
+    if (targetVendorId) {
+      targetVendor = await Vendor.findById(targetVendorId);
+      if (
+        !targetVendor ||
+        targetVendor.approvalStatus !== 'APPROVED' ||
+        targetVendor.operationalStatus !== 'ACTIVE'
+      ) {
+        return next(new ApiError(400, 'Quotes can only be requested from approved active vendors.'));
+      }
+    }
+
     const enquiry = await Enquiry.create({
       referenceNumber,
       customerId: req.user?.id || null,
@@ -85,7 +111,11 @@ export async function createEnquiry(req, res, next) {
       },
       selectedPackageId: body.selectedPackageId || null,
       selectedServices: Array.isArray(body.selectedServices) ? body.selectedServices : [],
-      referenceVendorId: body.referenceVendorId || null,
+      referenceVendorId: targetVendor ? targetVendor._id : null,
+      vendorId: targetVendor ? targetVendor._id : null,
+      listingId: body.listingId || null,
+      serviceId: body.serviceId || null,
+      weddingFunctionId: body.weddingFunctionId || null,
       customBuilderConfig: body.customBuilderConfig || null,
       estimatedBudgetRange: String(body.estimatedBudgetRange || body.budget || 'To be confirmed').trim(),
       backendEstimatedTotal,
@@ -93,6 +123,21 @@ export async function createEnquiry(req, res, next) {
       additionalNotes: String(body.additionalNotes || '').slice(0, 3000),
       status: 'NEW',
     });
+
+    if (targetVendor) {
+      Vendor.updateOne({ _id: targetVendor._id }, { $inc: { enquiriesCount: 1 } }).catch((err) => {
+        logger.warn('ENQUIRY', 'Failed to increment vendor enquiriesCount', formatErrorDetails(err, { vendorId: String(targetVendor._id), requestId: req.requestId }));
+      });
+      createInAppNotification({
+        userId: targetVendor.userId,
+        eventType: 'NEW_VENDOR_ENQUIRY',
+        subject: `New Quote Request ${referenceNumber}`,
+        message: `${fullName} requested a quote for ${eventType} in ${city} on ${preferredDate}.`,
+        metadata: { link: '/vendor/dashboard', enquiryId: String(enquiry._id) },
+      }).catch((err) => {
+        logger.warn('NOTIFICATION', 'Failed to notify vendor of new enquiry', formatErrorDetails(err, { requestId: req.requestId }));
+      });
+    }
 
     // If customer is logged in, create a tracked parent Event (status: INQUIRY — NOT confirmed)
     let linkedEvent = null;
@@ -170,7 +215,10 @@ export async function createEnquiry(req, res, next) {
         city,
         preferredDate,
       },
-    }).catch(() => {});
+      requestId: req.requestId,
+    }).catch((err) => {
+      logger.warn('EMAIL', 'Failed to send enquiry confirmation email', formatErrorDetails(err, { referenceNumber, requestId: req.requestId }));
+    });
 
     // Notify Admins in-app
     const admins = await User.find({ role: 'ADMIN' }).select('_id');
@@ -180,8 +228,18 @@ export async function createEnquiry(req, res, next) {
         eventType: 'NEW_ENQUIRY',
         subject: `New Enquiry ${referenceNumber}`,
         message: `${fullName} submitted an enquiry for ${eventType} in ${city} (${totalGuests} guests).`,
-      }).catch(() => {});
+      }).catch((err) => {
+        logger.warn('NOTIFICATION', 'Failed to notify admin of new enquiry', formatErrorDetails(err, { referenceNumber, requestId: req.requestId }));
+      });
     }
+
+    logger.info('ENQUIRY', 'Enquiry created successfully', {
+      enquiryId: String(enquiry._id),
+      referenceNumber,
+      eventType,
+      city,
+      requestId: req.requestId,
+    });
 
     await recordAuditLog({
       req,
@@ -205,6 +263,17 @@ export async function createEnquiry(req, res, next) {
   }
 }
 
+/**
+ * Controller: listEnquiries
+ * Route: GET /api/enquiries
+ * Method: GET
+ * Description: Lists enquiries owned by the requester, or all enquiries (optionally filtered by status) for ADMIN/EVENT_MANAGER.
+ * Access: Private (Authenticated)
+ * Request Body: None
+ * URL Params: None
+ * Query Params: status (optional, staff only)
+ * Response: 200 with enquiries array.
+ */
 export async function listEnquiries(req, res, next) {
   try {
     const filter = {};
@@ -225,6 +294,17 @@ export async function listEnquiries(req, res, next) {
   }
 }
 
+/**
+ * Controller: getEnquiryById
+ * Route: GET /api/enquiries/:id
+ * Method: GET
+ * Description: Fetches a single enquiry if the requester is the owning customer or ADMIN/EVENT_MANAGER.
+ * Access: Private (Owner, Admin, or Event Manager)
+ * Request Body: None
+ * URL Params: id
+ * Query Params: None
+ * Response: 200 with enquiry object (403/404 otherwise).
+ */
 export async function getEnquiryById(req, res, next) {
   try {
     const enquiry = await Enquiry.findById(req.params.id)
@@ -245,6 +325,17 @@ export async function getEnquiryById(req, res, next) {
   }
 }
 
+/**
+ * Controller: updateEnquiryStatus
+ * Route: PATCH /api/enquiries/:id/status
+ * Method: PATCH
+ * Description: Updates enquiry status, assigned vendors, and follow-up notes, and notifies the customer.
+ * Access: Admin, Event Manager
+ * Request Body: status, followUpNote, nextFollowUpAt, assignedVendorIds (all optional)
+ * URL Params: id
+ * Query Params: None
+ * Response: 200 with updated enquiry object.
+ */
 export async function updateEnquiryStatus(req, res, next) {
   try {
     const { status, followUpNote, nextFollowUpAt, assignedVendorIds } = req.body || {};
@@ -279,7 +370,9 @@ export async function updateEnquiryStatus(req, res, next) {
         subject: `Enquiry ${enquiry.referenceNumber} Updated`,
         message: `Your ${enquiry.eventType} enquiry status is now ${status.replace(/_/g, ' ')}.`,
         metadata: { link: '/my-events', enquiryId: String(enquiry._id) },
-      }).catch(() => {});
+      }).catch((err) => {
+        logger.warn('NOTIFICATION', 'Failed to send enquiry status in-app notification', formatErrorDetails(err, { requestId: req.requestId }));
+      });
     }
 
     if (enquiry.contactInfo?.email && status) {
@@ -294,7 +387,10 @@ export async function updateEnquiryStatus(req, res, next) {
           title: 'Enquiry Progress Update',
           message: `Your enquiry (${enquiry.referenceNumber}) status has been updated to ${status.replace(/_/g, ' ')}.`,
         },
-      }).catch(() => {});
+        requestId: req.requestId,
+      }).catch((err) => {
+        logger.warn('EMAIL', 'Failed to send enquiry status update email', formatErrorDetails(err, { requestId: req.requestId }));
+      });
     }
 
     return res.status(200).json({
